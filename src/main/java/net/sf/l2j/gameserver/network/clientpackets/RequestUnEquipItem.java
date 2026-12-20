@@ -1,5 +1,6 @@
 package net.sf.l2j.gameserver.network.clientpackets;
 
+import net.sf.l2j.gameserver.data.manager.CustomCursedWeaponManager;
 import net.sf.l2j.gameserver.model.actor.Player;
 import net.sf.l2j.gameserver.model.item.instance.ItemInstance;
 import net.sf.l2j.gameserver.model.item.kind.Item;
@@ -25,7 +26,7 @@ public class RequestUnEquipItem extends L2GameClientPacket
 			return;
 		
 		// Prevent of unequiping a cursed weapon
-		if (_slot == Item.SLOT_LR_HAND && player.isCursedWeaponEquipped())
+		if (_slot == Item.SLOT_LR_HAND && (player.isCursedWeaponEquipped() || CustomCursedWeaponManager.getInstance().getActiveWeapon(player) != null))
 			return;
 		
 		final ItemInstance item = player.getInventory().getItemFrom(_slot);

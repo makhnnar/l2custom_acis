@@ -268,7 +268,9 @@ public class CursedWeapon
 				removeDemonicSkills();
 				
 				// Unequip && remove.
-				_player.useEquippableItem(_item, true);
+				if (_item != null && _item.isEquipped())
+					_player.useEquippableItem(_item, true);
+
 				_player.destroyItemByItemId("CW", _itemId, 1, _player, false);
 				
 				_player.broadcastUserInfo();
@@ -287,6 +289,7 @@ public class CursedWeapon
 					{
 						ps.setInt(1, _playerId);
 						ps.setInt(2, _itemId);
+						ps.executeUpdate();
 					}
 					
 					// Restore the karma and PK kills.
@@ -295,6 +298,7 @@ public class CursedWeapon
 						ps.setInt(1, _playerKarma);
 						ps.setInt(2, _playerPkKills);
 						ps.setInt(3, _playerId);
+						ps.executeUpdate();
 					}
 				}
 				catch (Exception e)

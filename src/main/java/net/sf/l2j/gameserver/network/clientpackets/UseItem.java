@@ -1,6 +1,7 @@
 package net.sf.l2j.gameserver.network.clientpackets;
 
 import net.sf.l2j.Config;
+import net.sf.l2j.gameserver.data.manager.CustomCursedWeaponManager;
 import net.sf.l2j.gameserver.enums.Paperdoll;
 import net.sf.l2j.gameserver.enums.items.ActionType;
 import net.sf.l2j.gameserver.enums.items.EtcItemType;
@@ -164,7 +165,7 @@ public final class UseItem extends L2GameClientPacket
 						return;
 					}
 					
-					if (player.isCursedWeaponEquipped())
+					if (player.isCursedWeaponEquipped() || CustomCursedWeaponManager.getInstance().getActiveWeapon(player) != null)
 						return;
 					
 					player.getAI().tryToUseItem(_objectId);

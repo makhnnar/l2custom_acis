@@ -113,6 +113,8 @@ import net.sf.l2j.gameserver.model.actor.template.PetTemplate;
 import net.sf.l2j.gameserver.model.actor.template.PlayerTemplate;
 import net.sf.l2j.gameserver.model.craft.ManufactureList;
 import net.sf.l2j.gameserver.model.entity.Castle;
+import net.sf.l2j.gameserver.model.entity.CursedWeapon;
+import net.sf.l2j.gameserver.model.entity.CustomCursedWeapon;
 import net.sf.l2j.gameserver.model.entity.Duel.DuelState;
 import net.sf.l2j.gameserver.model.group.CommandChannel;
 import net.sf.l2j.gameserver.model.group.Party;
@@ -2728,12 +2730,9 @@ public final class Player extends Playable
 			
 			// Clear resurrect xp calculation
 			setExpBeforeDeath(0);
-			if (CustomCursedWeaponManager.getInstance().isCursed(getActiveWeaponItem().getItemId())){
-				CustomCursedWeaponManager.getInstance().drop(
-						getActiveWeaponItem().getItemId(),
-						killer
-				);
-			}
+			final CustomCursedWeapon customCursedWeapon = CustomCursedWeaponManager.getInstance().getActiveWeapon(this);
+			if (customCursedWeapon != null)
+				CustomCursedWeaponManager.getInstance().drop(customCursedWeapon.getItemId(), killer);
 			if (isCursedWeaponEquipped())
 				CursedWeaponManager.getInstance().drop(_cursedWeaponEquippedId, killer);
 			else
@@ -2892,9 +2891,9 @@ public final class Player extends Playable
 			return;
 		}
 
-		CustomCursedWeaponManager.getInstance().increaseKills(
-				getActiveWeaponItem().getItemId()
-		);
+		final CustomCursedWeapon customCursedWeapon = CustomCursedWeaponManager.getInstance().getActiveWeapon(this);
+		if (customCursedWeapon != null)
+			CustomCursedWeaponManager.getInstance().increaseKills(customCursedWeapon.getItemId());
 		
 		// If in duel and you kill (only can kill l2summon), do nothing
 		if (isInDuel() && targetPlayer.isInDuel())
@@ -4349,15 +4348,9 @@ public final class Player extends Playable
 					CursedWeaponManager.getInstance().checkPlayer(player);
 					CustomCursedWeaponManager.getInstance().checkPlayer(player);
 
-					if(
-							CustomCursedWeaponManager.getInstance().isCursed(
-									player.getActiveWeaponItem().getItemId()
-							)
-					){
-						CustomCursedWeaponManager.getInstance().getCursedWeapon(
-								player.getActiveWeaponItem().getItemId()
-						).cursedOnLogin();
-					}
+					final CustomCursedWeapon customCursedWeapon = CustomCursedWeaponManager.getInstance().getActiveWeapon(player);
+					if (customCursedWeapon != null)
+						customCursedWeapon.cursedOnLogin();
 					
 					player.setAllianceWithVarkaKetra(rs.getInt("varka_ketra_ally"));
 					
@@ -6152,16 +6145,19 @@ public final class Player extends Playable
 	public void onPlayerEnter()
 	{
 		if (isCursedWeaponEquipped())
-			CursedWeaponManager.getInstance().getCursedWeapon(getCursedWeaponEquippedId()).cursedOnLogin();
-		if(
-				CustomCursedWeaponManager.getInstance().isCursed(
-						getActiveWeaponItem().getItemId()
-				)
-		){
-			CustomCursedWeaponManager.getInstance().getCursedWeapon(
-					getActiveWeaponItem().getItemId()
-			).cursedOnLogin();
+		{
+			final CursedWeapon cursedWeapon = CursedWeaponManager.getInstance().getCursedWeapon(getCursedWeaponEquippedId());
+			if (cursedWeapon != null)
+				cursedWeapon.cursedOnLogin();
+			else
+			{
+				LOGGER.warn("Clearing missing cursed weapon {} from player {}.", getCursedWeaponEquippedId(), getObjectId());
+				setCursedWeaponEquippedId(0);
+			}
 		}
+		final CustomCursedWeapon customCursedWeapon = CustomCursedWeaponManager.getInstance().getActiveWeapon(this);
+		if (customCursedWeapon != null)
+			customCursedWeapon.cursedOnLogin();
 		// Add to the GameTimeTask to keep inform about activity time.
 		GameTimeTaskManager.getInstance().add(this);
 		
@@ -6613,17 +6609,20 @@ public final class Player extends Playable
 			clearDepositedFreight();
 			
 			if (isCursedWeaponEquipped())
-				CursedWeaponManager.getInstance().getCursedWeapon(_cursedWeaponEquippedId).setPlayer(null);
-
-			if(
-					CustomCursedWeaponManager.getInstance().isCursed(
-							getActiveWeaponItem().getItemId()
-					)
-			) {
-				CustomCursedWeaponManager.getInstance().getCursedWeapon(
-						getActiveWeaponItem().getItemId()
-				).setPlayer(null);
+			{
+				final CursedWeapon cursedWeapon = CursedWeaponManager.getInstance().getCursedWeapon(_cursedWeaponEquippedId);
+				if (cursedWeapon != null)
+					cursedWeapon.setPlayer(null);
+				else
+				{
+					LOGGER.warn("Clearing missing cursed weapon {} from player {}.", _cursedWeaponEquippedId, getObjectId());
+					setCursedWeaponEquippedId(0);
+				}
 			}
+
+			final CustomCursedWeapon customCursedWeapon = CustomCursedWeaponManager.getInstance().getActiveWeapon(this);
+			if (customCursedWeapon != null)
+				customCursedWeapon.setPlayer(null);
 			
 			if (_clan != null)
 				_clan.broadcastToMembersExcept(this, new PledgeShowMemberListUpdate(this));

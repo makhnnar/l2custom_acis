@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import net.sf.l2j.commons.pool.ConnectionPool;
 
 import net.sf.l2j.gameserver.data.manager.CursedWeaponManager;
+import net.sf.l2j.gameserver.data.manager.CustomCursedWeaponManager;
 import net.sf.l2j.gameserver.model.actor.Player;
 import net.sf.l2j.gameserver.model.item.instance.ItemInstance;
 import net.sf.l2j.gameserver.network.SystemMessageId;
@@ -52,7 +53,7 @@ public final class RequestDestroyItem extends L2GameClientPacket
 			return;
 		
 		final int itemId = itemToRemove.getItemId();
-		if (!itemToRemove.isDestroyable() || CursedWeaponManager.getInstance().isCursed(itemId))
+		if (!itemToRemove.isDestroyable() || CursedWeaponManager.getInstance().isCursed(itemId) || CustomCursedWeaponManager.getInstance().isCursed(itemId))
 		{
 			player.sendPacket((itemToRemove.isHeroItem()) ? SystemMessageId.HERO_WEAPONS_CANT_DESTROYED : SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return;
