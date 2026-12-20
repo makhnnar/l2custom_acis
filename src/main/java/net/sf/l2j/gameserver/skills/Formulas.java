@@ -40,75 +40,16 @@ public final class Formulas
 	
 	private static final byte MELEE_ATTACK_RANGE = 40;
 	
-	public static final int MAX_STAT_VALUE = 100;
-	
-	private static final double[] STR_COMPUTE = new double[]
-	{
-		1.036,
-		34.845
-	};
-	private static final double[] INT_COMPUTE = new double[]
-	{
-		1.020,
-		31.375
-	};
-	private static final double[] DEX_COMPUTE = new double[]
-	{
-		1.009,
-		19.360
-	};
-	private static final double[] WIT_COMPUTE = new double[]
-	{
-		1.050,
-		20.000
-	};
-	private static final double[] CON_COMPUTE = new double[]
-	{
-		1.030,
-		27.632
-	};
-	private static final double[] MEN_COMPUTE = new double[]
-	{
-		1.010,
-		-0.060
-	};
-	
-	public static final double[] WIT_BONUS = new double[MAX_STAT_VALUE];
-	public static final double[] MEN_BONUS = new double[MAX_STAT_VALUE];
-	public static final double[] INT_BONUS = new double[MAX_STAT_VALUE];
-	public static final double[] STR_BONUS = new double[MAX_STAT_VALUE];
-	public static final double[] DEX_BONUS = new double[MAX_STAT_VALUE];
-	public static final double[] CON_BONUS = new double[MAX_STAT_VALUE];
-	
-	public static final double[] BASE_EVASION_ACCURACY = new double[MAX_STAT_VALUE];
-	
-	protected static final double[] SQRT_MEN_BONUS = new double[MAX_STAT_VALUE];
-	protected static final double[] SQRT_CON_BONUS = new double[MAX_STAT_VALUE];
-	
-	static
-	{
-		for (int i = 0; i < STR_BONUS.length; i++)
-			STR_BONUS[i] = Math.floor(Math.pow(STR_COMPUTE[0], i - STR_COMPUTE[1]) * 100 + .5d) / 100;
-		for (int i = 0; i < INT_BONUS.length; i++)
-			INT_BONUS[i] = Math.floor(Math.pow(INT_COMPUTE[0], i - INT_COMPUTE[1]) * 100 + .5d) / 100;
-		for (int i = 0; i < DEX_BONUS.length; i++)
-			DEX_BONUS[i] = Math.floor(Math.pow(DEX_COMPUTE[0], i - DEX_COMPUTE[1]) * 100 + .5d) / 100;
-		for (int i = 0; i < WIT_BONUS.length; i++)
-			WIT_BONUS[i] = Math.floor(Math.pow(WIT_COMPUTE[0], i - WIT_COMPUTE[1]) * 100 + .5d) / 100;
-		for (int i = 0; i < CON_BONUS.length; i++)
-			CON_BONUS[i] = Math.floor(Math.pow(CON_COMPUTE[0], i - CON_COMPUTE[1]) * 100 + .5d) / 100;
-		for (int i = 0; i < MEN_BONUS.length; i++)
-			MEN_BONUS[i] = Math.floor(Math.pow(MEN_COMPUTE[0], i - MEN_COMPUTE[1]) * 100 + .5d) / 100;
-		
-		for (int i = 0; i < BASE_EVASION_ACCURACY.length; i++)
-			BASE_EVASION_ACCURACY[i] = Math.sqrt(i) * 6;
-		
-		// Precompute square root values
-		for (int i = 0; i < SQRT_CON_BONUS.length; i++)
-			SQRT_CON_BONUS[i] = Math.sqrt(CON_BONUS[i]);
-		for (int i = 0; i < SQRT_MEN_BONUS.length; i++)
-			SQRT_MEN_BONUS[i] = Math.sqrt(MEN_BONUS[i]);
-	}
+	public static final int MAX_STAT_VALUE = StatBonusTables.MAX_STAT_VALUE;
+	public static final double[] WIT_BONUS = StatBonusTables.WIT_BONUS;
+	public static final double[] MEN_BONUS = StatBonusTables.MEN_BONUS;
+	public static final double[] INT_BONUS = StatBonusTables.INT_BONUS;
+	public static final double[] STR_BONUS = StatBonusTables.STR_BONUS;
+	public static final double[] DEX_BONUS = StatBonusTables.DEX_BONUS;
+	public static final double[] CON_BONUS = StatBonusTables.CON_BONUS;
+	public static final double[] BASE_EVASION_ACCURACY = StatBonusTables.BASE_EVASION_ACCURACY;
+	protected static final double[] SQRT_MEN_BONUS = StatBonusTables.SQRT_MEN_BONUS;
+	protected static final double[] SQRT_CON_BONUS = StatBonusTables.SQRT_CON_BONUS;
 	
 	/**
 	 * @param creature : The {@link Creature} to test.
@@ -852,92 +793,7 @@ public final class Formulas
 	
 	public static double calcSkillVulnerability(Creature attacker, Creature target, L2Skill skill, SkillType type)
 	{
-		double multiplier = 1;
-		
-		// Get the elemental damages.
-		if (skill.getElement() != ElementType.NONE)
-			multiplier *= Math.sqrt(calcElementalSkillModifier(attacker, target, skill));
-		
-		// Get the skillType to calculate its effect in function of base stats of the target.
-		switch (type)
-		{
-			case BLEED:
-				multiplier = target.getStatus().calcStat(Stats.BLEED_VULN, multiplier, target, null);
-				break;
-			
-			case POISON:
-				multiplier = target.getStatus().calcStat(Stats.POISON_VULN, multiplier, target, null);
-				break;
-			
-			case STUN:
-				multiplier = target.getStatus().calcStat(Stats.STUN_VULN, multiplier, target, null);
-				break;
-			
-			case PARALYZE:
-				multiplier = target.getStatus().calcStat(Stats.PARALYZE_VULN, multiplier, target, null);
-				break;
-			
-			case ROOT:
-				multiplier = target.getStatus().calcStat(Stats.ROOT_VULN, multiplier, target, null);
-				break;
-			
-			case SLEEP:
-				multiplier = target.getStatus().calcStat(Stats.SLEEP_VULN, multiplier, target, null);
-				break;
-			
-			case MUTE:
-			case FEAR:
-			case BETRAY:
-			case AGGDEBUFF:
-			case AGGREDUCE_CHAR:
-			case ERASE:
-			case CONFUSION:
-				multiplier = target.getStatus().calcStat(Stats.DERANGEMENT_VULN, multiplier, target, null);
-				break;
-			
-			case DEBUFF:
-			case WEAKNESS:
-				multiplier = target.getStatus().calcStat(Stats.DEBUFF_VULN, multiplier, target, null);
-				break;
-			
-			case CANCEL:
-				multiplier = target.getStatus().calcStat(Stats.CANCEL_VULN, multiplier, target, null);
-				break;
-		}
-		
-		// Return a multiplier (exemple with resist shock : 1 + (-0,4 stun vuln) = 0,6%
-		return multiplier;
-	}
-	
-	private static double calcSkillStatModifier(SkillType type, Creature target, boolean isMagic)
-	{
-		double multiplier = 1;
-		
-		switch (type)
-		{
-			case STUN:
-			case BLEED:
-			case POISON:
-				multiplier = 2 - SQRT_CON_BONUS[target.getStatus().getCON()];
-				break;
-			
-			case SLEEP:
-			case DEBUFF:
-			case WEAKNESS:
-			case ERASE:
-			case ROOT:
-			case MUTE:
-			case FEAR:
-			case BETRAY:
-			case CONFUSION:
-			case AGGREDUCE_CHAR:
-			case PARALYZE:
-				if (isMagic)
-					multiplier = 2 - SQRT_MEN_BONUS[target.getStatus().getMEN()];
-				break;
-		}
-		
-		return Math.max(0, multiplier);
+		return SkillSuccessCalculator.calcSkillVulnerability(attacker, target, skill, type);
 	}
 	
 	public static double getSTRBonus(Creature activeChar)
@@ -945,140 +801,24 @@ public final class Formulas
 		return STR_BONUS[activeChar.getStatus().getSTR()];
 	}
 	
-	private static double getLevelModifier(Creature attacker, Creature target, L2Skill skill)
-	{
-		if (skill.getLevelDepend() == 0)
-			return 1;
-		
-		int delta = (skill.getMagicLevel() > 0 ? skill.getMagicLevel() : attacker.getStatus().getLevel()) + skill.getLevelDepend() - target.getStatus().getLevel();
-		return 1 + ((delta < 0 ? 0.01 : 0.005) * delta);
-	}
-	
-	private static double getMatkModifier(Creature attacker, Creature target, L2Skill skill, boolean bss)
-	{
-		double mAtkModifier = 1;
-		
-		if (skill.isMagic())
-		{
-			final double mAtk = attacker.getStatus().getMAtk(target, skill);
-			double val = mAtk;
-			if (bss)
-				val = mAtk * 4.0;
-			
-			mAtkModifier = (Math.sqrt(val) / target.getStatus().getMDef(attacker, skill)) * 11.0;
-		}
-		return mAtkModifier;
-	}
-	
 	public static boolean calcEffectSuccess(Creature attacker, Creature target, EffectTemplate effect, L2Skill skill, boolean bss)
 	{
-		final SkillType type = effect.getEffectType();
-		final double baseChance = effect.getEffectPower();
-		
-		if (type == null)
-			return Rnd.get(100) < baseChance;
-		
-		if (type.equals(SkillType.CANCEL)) // CANCEL type lands always
-			return true;
-		
-		final double statModifier = calcSkillStatModifier(type, target, skill.isMagic());
-		final double skillModifier = calcSkillVulnerability(attacker, target, skill, type);
-		final double mAtkModifier = getMatkModifier(attacker, target, skill, bss);
-		final double lvlModifier = getLevelModifier(attacker, target, skill);
-		final double rate = Math.max(1, Math.min((baseChance * statModifier * skillModifier * mAtkModifier * lvlModifier), 99));
-		
-		if (Config.DEVELOPER)
-			LOGGER.info("calcEffectSuccess(): name:{} eff.type:{} power:{} statMod:{} skillMod:{} mAtkMod:{} lvlMod:{} total:{}%.", skill.getName(), type.toString(), baseChance, String.format("%1.2f", statModifier), String.format("%1.2f", skillModifier), String.format("%1.2f", mAtkModifier), String.format("%1.2f", lvlModifier), String.format("%1.2f", rate));
-		
-		return (Rnd.get(100) < rate);
+		return SkillSuccessCalculator.calcEffectSuccess(attacker, target, effect, skill, bss);
 	}
 	
 	public static boolean calcSkillSuccess(Creature attacker, Creature target, L2Skill skill, ShieldDefense sDef, boolean bss)
 	{
-		if (sDef == ShieldDefense.PERFECT)
-			return false;
-		
-		final SkillType type = skill.getEffectType();
-		
-		if (target.isRaidRelated() && !calcRaidAffected(type))
-			return false;
-		
-		final double baseChance = skill.getEffectPower();
-		if (skill.ignoreResists())
-			return (Rnd.get(100) < baseChance);
-		
-		final double statModifier = calcSkillStatModifier(type, target, skill.isMagic());
-		final double skillModifier = calcSkillVulnerability(attacker, target, skill, type);
-		final double mAtkModifier = getMatkModifier(attacker, target, skill, bss);
-		final double lvlModifier = getLevelModifier(attacker, target, skill);
-		final double rate = Math.max(1, Math.min((baseChance * statModifier * skillModifier * mAtkModifier * lvlModifier), 99));
-		
-		if (Config.DEVELOPER)
-			LOGGER.info("calcSkillSuccess(): name:{} type:{} power:{} statMod:{} skillMod:{} mAtkMod:{} lvlMod:{} total:{}%.", skill.getName(), skill.getSkillType().toString(), baseChance, String.format("%1.2f", statModifier), String.format("%1.2f", skillModifier), String.format("%1.2f", mAtkModifier), String.format("%1.2f", lvlModifier), String.format("%1.2f", rate));
-		
-		return (Rnd.get(100) < rate);
+		return SkillSuccessCalculator.calcSkillSuccess(attacker, target, skill, sDef, bss);
 	}
 	
 	public static boolean calcCubicSkillSuccess(Cubic attacker, Creature target, L2Skill skill, ShieldDefense sDef, boolean bss)
 	{
-		// if target reflect this skill then the effect will fail
-		if (calcSkillReflect(target, skill) != SKILL_REFLECT_FAILED)
-			return false;
-		
-		if (sDef == ShieldDefense.PERFECT)
-			return false;
-		
-		final SkillType type = skill.getEffectType();
-		
-		if (target.isRaidRelated() && !calcRaidAffected(type))
-			return false;
-		
-		final double baseChance = skill.getEffectPower();
-		
-		if (skill.ignoreResists())
-			return Rnd.get(100) < baseChance;
-		
-		double mAtkModifier = 1;
-		
-		// Add Matk/Mdef Bonus
-		if (skill.isMagic())
-		{
-			final double mAtk = attacker.getMAtk();
-			double val = mAtk;
-			if (bss)
-				val = mAtk * 4.0;
-			
-			mAtkModifier = (Math.sqrt(val) / target.getStatus().getMDef(null, null)) * 11.0;
-		}
-		
-		final double statModifier = calcSkillStatModifier(type, target, skill.isMagic());
-		final double skillModifier = calcSkillVulnerability(attacker.getOwner(), target, skill, type);
-		final double lvlModifier = getLevelModifier(attacker.getOwner(), target, skill);
-		final double rate = Math.max(1, Math.min((baseChance * statModifier * skillModifier * mAtkModifier * lvlModifier), 99));
-		
-		if (Config.DEVELOPER)
-			LOGGER.info("calcCubicSkillSuccess(): name:{} type:{} power:{} statMod:{} skillMod:{} mAtkMod:{} lvlMod:{} total:{}%.", skill.getName(), skill.getSkillType().toString(), baseChance, String.format("%1.2f", statModifier), String.format("%1.2f", skillModifier), String.format("%1.2f", mAtkModifier), String.format("%1.2f", lvlModifier), String.format("%1.2f", rate));
-		
-		return (Rnd.get(100) < rate);
+		return SkillSuccessCalculator.calcCubicSkillSuccess(attacker, target, skill, sDef, bss);
 	}
 	
 	public static boolean calcMagicSuccess(Creature attacker, Creature target, L2Skill skill)
 	{
-		int lvlDifference = target.getStatus().getLevel() - ((skill.getMagicLevel() > 0 ? skill.getMagicLevel() : attacker.getStatus().getLevel()) + skill.getLevelDepend());
-		double rate = 100;
-		
-		if (lvlDifference > 0)
-			rate = (Math.pow(1.166, lvlDifference)) * 100;
-		
-		if (attacker instanceof Player && ((Player) attacker).getWeaponGradePenalty())
-			rate += 6000;
-		
-		if (Config.DEVELOPER)
-			LOGGER.info("calcMagicSuccess(): name:{} lvlDiff:{} fail:{}%.", skill.getName(), lvlDifference, String.format("%1.2f", rate / 100));
-		
-		rate = Math.min(rate, 9900);
-		
-		return (Rnd.get(10000) > rate);
+		return SkillSuccessCalculator.calcMagicSuccess(attacker, target, skill);
 	}
 	
 	public static double calcManaDam(Creature attacker, Creature target, L2Skill skill, boolean ss, boolean bss)
@@ -1167,7 +907,7 @@ public final class Formulas
 	 * @param skill : If different of null, it will be considered as a {@link L2Skill} resist check.
 	 * @return A multiplier based on the {@link ElementType} of the {@link L2Skill}, or 1.
 	 */
-	private static double calcElementalSkillModifier(Creature attacker, Creature target, L2Skill skill)
+	static double calcElementalSkillModifier(Creature attacker, Creature target, L2Skill skill)
 	{
 		if (skill != null)
 		{
@@ -1251,27 +991,7 @@ public final class Formulas
 	 */
 	public static boolean calcRaidAffected(SkillType type)
 	{
-		switch (type)
-		{
-			case MANADAM:
-			case MANADRAIN:
-			case MDOT:
-				return true;
-			
-			case CONFUSION:
-			case ROOT:
-			case STUN:
-			case MUTE:
-			case FEAR:
-			case DEBUFF:
-			case PARALYZE:
-			case SLEEP:
-			case AGGDEBUFF:
-			case AGGREDUCE_CHAR:
-				if (Rnd.get(1000) == 1)
-					return true;
-		}
-		return false;
+		return SkillSuccessCalculator.calcRaidAffected(type);
 	}
 	
 	/**

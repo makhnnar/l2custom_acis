@@ -1,12 +1,6 @@
 package net.sf.l2j.gameserver.skills.basefuncs;
 
-import java.lang.reflect.Constructor;
-
-import net.sf.l2j.Config;
-import net.sf.l2j.commons.logging.CLogger;
-
 import net.sf.l2j.gameserver.enums.skills.Stats;
-import net.sf.l2j.gameserver.model.actor.Attackable;
 import net.sf.l2j.gameserver.model.actor.Creature;
 import net.sf.l2j.gameserver.model.item.instance.ItemInstance;
 import net.sf.l2j.gameserver.skills.L2Skill;
@@ -14,11 +8,9 @@ import net.sf.l2j.gameserver.skills.conditions.Condition;
 
 public final class FuncTemplate
 {
-	private static final CLogger LOGGER = new CLogger(FuncTemplate.class.getName());
-	
 	private final Condition _attachCond;
 	private final Condition _applyCond;
-	private final Constructor<?> _constructor;
+	private final FuncFactory _funcFactory;
 	private final Stats _stat;
 	private final double _value;
 	
@@ -28,16 +20,7 @@ public final class FuncTemplate
 		_applyCond = applyCond;
 		_stat = stat;
 		_value = value;
-		
-		try
-		{
-			final Class<?> functionClass = Class.forName("net.sf.l2j.gameserver.skills.basefuncs.Func" + function);
-			_constructor = functionClass.getConstructor(Object.class, Stats.class, Double.TYPE, Condition.class);
-		}
-		catch (ClassNotFoundException | NoSuchMethodException e)
-		{
-			throw new RuntimeException(e);
-		}
+		_funcFactory = FuncFactory.forName(function);
 	}
 	
 	/**
@@ -75,17 +58,10 @@ public final class FuncTemplate
 	 * @return the function if conditions are met, {@code null} otherwise
 	 */
 	private Func getFunc(Creature caster, Creature target, L2Skill skill, ItemInstance item, Object owner) {
-		if (_attachCond != null && !_attachCond.test(caster, target, skill)) {
+		if (_attachCond != null && !_attachCond.test(caster, target, skill, item == null ? null : item.getItem())) {
 			return null;
 		}
-		try {
-			return (Func) _constructor.newInstance(owner, _stat, _value, _applyCond);
-		}
-		catch (Exception e)
-		{
-			LOGGER.error("An error occured during getFunc.", e);
-		}
-		return null;
+		return _funcFactory.create(owner, _stat, _value, _applyCond);
 	}
 
 	@Override
@@ -93,7 +69,7 @@ public final class FuncTemplate
 		return "FuncTemplate{" +
 				"_attachCond=" + _attachCond +
 				", _applyCond=" + _applyCond +
-				", _constructor=" + _constructor +
+				", _funcFactory=" + _funcFactory +
 				", _stat=" + _stat +
 				", _value=" + _value +
 				'}';

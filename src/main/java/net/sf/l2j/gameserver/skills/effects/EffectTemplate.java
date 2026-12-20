@@ -1,16 +1,10 @@
 package net.sf.l2j.gameserver.skills.effects;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.sf.l2j.Config;
-import net.sf.l2j.commons.logging.CLogger;
-
 import net.sf.l2j.gameserver.enums.skills.AbnormalEffect;
 import net.sf.l2j.gameserver.enums.skills.SkillType;
-import net.sf.l2j.gameserver.model.actor.Attackable;
 import net.sf.l2j.gameserver.model.actor.Creature;
 import net.sf.l2j.gameserver.skills.AbstractEffect;
 import net.sf.l2j.gameserver.skills.ChanceCondition;
@@ -20,10 +14,7 @@ import net.sf.l2j.gameserver.skills.conditions.Condition;
 
 public class EffectTemplate
 {
-	private static final CLogger LOGGER = new CLogger(EffectTemplate.class.getName());
-	
-	private final Class<?> _func;
-	private final Constructor<?> _constructor;
+	private final EffectFactory _effectFactory;
 	
 	private final Condition _attachCond;
 	
@@ -90,17 +81,7 @@ public class EffectTemplate
 		_triggeredLevel = triggeredLevel;
 		_chanceCondition = chanceCondition;
 		
-		try {
-			_func = Class.forName("net.sf.l2j.gameserver.skills.effects.Effect" + funcName);
-		} catch (ClassNotFoundException e) {
-			throw new RuntimeException(e);
-		}
-		
-		try {
-			_constructor = _func.getConstructor(EffectTemplate.class, L2Skill.class, Creature.class, Creature.class);
-		} catch (NoSuchMethodException e) {
-			throw new RuntimeException(e);
-		}
+		_effectFactory = EffectFactory.forName(funcName);
 	}
 	
 	public double getValue()
@@ -174,21 +155,7 @@ public class EffectTemplate
 			return null;
 		}
 		
-		try {
-			//apparently on this constructor the target is change by the caster
-			return (AbstractEffect) _constructor.newInstance(this, skill, target, caster);
-		} catch (IllegalAccessException e) {
-			LOGGER.error("", e);
-			return null;
-		}
-		catch (InstantiationException e) {
-			LOGGER.error("", e);
-			return null;
-		}
-		catch (InvocationTargetException e) {
-			LOGGER.error("Error creating new instance of {}.", e, _func);
-			return null;
-		}
+		return _effectFactory.create(this, skill, target, caster);
 	}
 	
 	public void attach(FuncTemplate f)
