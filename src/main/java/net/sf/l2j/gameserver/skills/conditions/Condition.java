@@ -105,7 +105,7 @@ public abstract class Condition implements ConditionListener
 	
 	public final boolean test(Creature caster, Creature target, Item item)
 	{
-		return test(caster, target, null, null);
+		return test(caster, target, null, item);
 	}
 	
 	/**

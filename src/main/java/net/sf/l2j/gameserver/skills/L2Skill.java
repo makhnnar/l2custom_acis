@@ -1169,27 +1169,7 @@ public abstract class L2Skill implements IChanceSkillTrigger
 		if (sDef == ShieldDefense.PERFECT)
 			return Collections.emptyList();
 		
-		final List<AbstractEffect> effects = new ArrayList<>(_effectTemplates.size());
-		
-		for (EffectTemplate template : _effectTemplates)
-		{
-			boolean success = true;
-			
-			if (template.getEffectPower() > -1)
-				success = Formulas.calcEffectSuccess(effector, effected, template, this, isBlessedSpiritShot);
-
-			if (success) {
-				final AbstractEffect effect = template.getEffect(effector, effected, this);
-				if (effect != null) {
-					effect.scheduleEffect();
-					effects.add(effect);
-				}
-			}
-			// display fail message only for effects with icons
-			else if (template.showIcon() && effector instanceof Player)
-				((Player) effector).sendPacket(SystemMessage.getSystemMessage(SystemMessageId.S1_RESISTED_YOUR_S2).addCharName(effected).addSkillName(this));
-		}
-		return effects;
+		return SkillEffectApplicator.apply(this, _effectTemplates, effector, effected, isBlessedSpiritShot, true);
 	}
 	
 	public final List<AbstractEffect> getEffects(Cubic effector, Creature effected)
@@ -1215,25 +1195,7 @@ public abstract class L2Skill implements IChanceSkillTrigger
 		if (sDef == ShieldDefense.PERFECT)
 			return Collections.emptyList();
 		
-		final List<AbstractEffect> effects = new ArrayList<>(_effectTemplates.size());
-		
-		for (EffectTemplate template : _effectTemplates)
-		{
-			boolean success = true;
-			if (template.getEffectPower() > -1)
-				success = Formulas.calcEffectSuccess(effector.getOwner(), effected, template, this, isBlessedSpiritShot);
-			
-			if (success)
-			{
-				final AbstractEffect effect = template.getEffect(effector.getOwner(), effected, this);
-				if (effect != null)
-				{
-					effect.scheduleEffect();
-					effects.add(effect);
-				}
-			}
-		}
-		return effects;
+		return SkillEffectApplicator.apply(this, _effectTemplates, effector.getOwner(), effected, isBlessedSpiritShot, false);
 	}
 	
 	public final List<AbstractEffect> getEffectsSelf(Creature effector)
@@ -1241,20 +1203,7 @@ public abstract class L2Skill implements IChanceSkillTrigger
 		if (!hasSelfEffects() || isPassive())
 			return Collections.emptyList();
 		
-		final List<AbstractEffect> effects = new ArrayList<>(_effectTemplatesSelf.size());
-		
-		for (EffectTemplate template : _effectTemplatesSelf)
-		{
-			final AbstractEffect effect = template.getEffect(effector, effector, this);
-			if (effect != null)
-			{
-				effect.setSelfEffect();
-				effect.scheduleEffect();
-				
-				effects.add(effect);
-			}
-		}
-		return effects;
+		return SkillEffectApplicator.applySelf(this, _effectTemplatesSelf, effector);
 	}
 	
 	public final void attach(FuncTemplate f)
