@@ -35,6 +35,7 @@ public class CreatureStatus<T extends Creature>
 	protected final T _actor;
 	
 	private final Set<Player> _statusListener = ConcurrentHashMap.newKeySet();
+	private final Set<IHpChangeListener> _hpChangeListeners = ConcurrentHashMap.newKeySet();
 	
 	protected static final byte REGEN_FLAG_CP = 4;
 	private static final byte REGEN_FLAG_HP = 1;
@@ -51,8 +52,6 @@ public class CreatureStatus<T extends Creature>
 	private double _hpUpdateIncCheck = .0;
 	private double _hpUpdateDecCheck = .0;
 	private double _hpUpdateInterval = .0;
-
-	private IHpChangeListener _hpChangeListener;
 
 	public CreatureStatus(T actor)
 	{
@@ -193,16 +192,23 @@ public class CreatureStatus<T extends Creature>
 		return value;
 	}
 
-	private void sendHpChangeListener(double reducedHp, Creature attacker) {
-		Config.LOGGER.info("sendHpChangeListener: HP reduced: " + reducedHp + " by attacker: " + attacker.getName() + " for actor: " + _actor.getName());
-		if (_hpChangeListener != null && attacker != _actor) {
-			Config.LOGGER.info("sendHpChangeListener: listener non null, calling onHpReduceChanged");
-			_hpChangeListener.onHpReduceChanged(_actor, reducedHp);
-		}
+	protected final void notifyHpChangeListeners(Creature attacker, double reducedHp, boolean isDOT, boolean isHPConsumption)
+	{
+		if (reducedHp <= 0 || attacker == null || attacker == _actor || isDOT || isHPConsumption)
+			return;
+
+		for (IHpChangeListener listener : _hpChangeListeners)
+			listener.onHpReduceChanged(_actor, attacker, reducedHp);
 	}
 
-	public void setHpChangeListener(IHpChangeListener hpChangeListener) {
-		_hpChangeListener = hpChangeListener;
+	public final void addHpChangeListener(IHpChangeListener listener)
+	{
+		_hpChangeListeners.add(listener);
+	}
+
+	public final void removeHpChangeListener(IHpChangeListener listener)
+	{
+		_hpChangeListeners.remove(listener);
 	}
 
 	/**
@@ -211,19 +217,16 @@ public class CreatureStatus<T extends Creature>
 	 * @param attacker : The Creature who attacks.
 	 */
 	public void reduceHp(double value, Creature attacker) {
-		sendHpChangeListener(value, attacker);
 		reduceHp(value, attacker, true, false, false);
 	}
 	
 	public void reduceHp(double value, Creature attacker, boolean isHpConsumption)
 	{
-		sendHpChangeListener(value, attacker);
 		reduceHp(value, attacker, true, false, isHpConsumption);
 	}
 	
 	public void reduceHp(double value, Creature attacker, boolean awake, boolean isDOT, boolean isHPConsumption)
 	{
-		sendHpChangeListener(value, attacker);
 		if (_actor.isDead())
 			return;
 		
@@ -270,7 +273,11 @@ public class CreatureStatus<T extends Creature>
 		
 		// Reduce HPs. The value is blocked to 1 if the Creature isn't mortal.
 		if (value > 0)
+		{
+			final double previousHp = _hp;
 			setHp(Math.max(_hp - value, (_actor.isMortal()) ? 0 : 1));
+			notifyHpChangeListeners(attacker, previousHp - _hp, isDOT, isHPConsumption);
+		}
 		
 		// Handle die process if value is too low.
 		if (_hp < 0.5)

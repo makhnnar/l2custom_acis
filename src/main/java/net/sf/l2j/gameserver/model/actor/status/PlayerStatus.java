@@ -221,7 +221,9 @@ public class PlayerStatus extends PlayableStatus<Player>
 				else
 					value = (_actor.isMortal()) ? 0 : 1;
 			}
+			final double previousHp = _hp;
 			setHp(value);
+			notifyHpChangeListeners(attacker, previousHp - _hp, isDOT, isHPConsumption);
 		}
 		
 		// Handle die process if value is too low.

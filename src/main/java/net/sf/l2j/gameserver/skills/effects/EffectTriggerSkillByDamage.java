@@ -1,7 +1,5 @@
 package net.sf.l2j.gameserver.skills.effects;
 
-
-import net.sf.l2j.Config;
 import net.sf.l2j.gameserver.enums.skills.EffectType;
 import net.sf.l2j.gameserver.model.actor.Creature;
 import net.sf.l2j.gameserver.model.actor.status.IHpChangeListener;
@@ -21,15 +19,13 @@ public final class EffectTriggerSkillByDamage extends AbstractEffect implements 
 
     @Override
     public void onExit() {
-        Config.LOGGER.info("onExit Trigger Skill by Damage: " + getSkill().getId() + " on actor: " + getEffected().getName());
-        getEffected().getStatus().setHpChangeListener(null);
+        getEffected().getStatus().removeHpChangeListener(this);
         super.onExit();
     }
 
     @Override
     public boolean onStart() {
-        Config.LOGGER.info("onStart Trigger Skill by Damage: " + getSkill().getId() + " on actor: " + getEffected().getName());
-        getEffected().getStatus().setHpChangeListener(this);
+        getEffected().getStatus().addHpChangeListener(this);
         return super.onStart();
     }
 
@@ -40,23 +36,16 @@ public final class EffectTriggerSkillByDamage extends AbstractEffect implements 
 
     @Override
     public boolean onActionTime() {
-        if (getEffected().isDead())
-            return false;
-        Config.LOGGER.info("onActionTime Trigger Skill by Damage: " + getSkill().getId() + " on actor: " + getEffected().getName());
-        getEffected().getAI().notifyEvent();
-        return true;
+        return !getEffected().isDead();
     }
 
     @Override
-    public void onHpReduceChanged(Creature actor, double reducedHp) {
-        double multiplier = getTemplate().getValue();
-        if(multiplier > 1){
-            multiplier = 2;
-        } else {
-            multiplier += 1;
-        }
-        Config.LOGGER.info("Triggering skill by damage: " + getSkill().getId() + " on actor: " + actor.getName() + " with reduced HP: " + reducedHp);
-        actor.getStatus().addHp(reducedHp * multiplier);
+    public void onHpReduceChanged(Creature actor, Creature attacker, double reducedHp) {
+        actor.getStatus().addHp(calculateHealing(reducedHp, getTemplate().getValue()));
+    }
+
+    static double calculateHealing(double damage, double rate) {
+        return damage * rate;
     }
 
 }
