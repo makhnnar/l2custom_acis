@@ -52,3 +52,8 @@ Some of those modifications are:
 - For server side
   - create a skill on the skill xml files with the armor set skill
   - create a new row on the armorSets xml file with the armor set skill id attached to the armor set
+
+*XML data editor*
+
+- Run the local Bun-based editor in `xml-editor/` to browse and edit the XML files under `src/main/resources/data/xml`.
+- See [`xml-editor/README.md`](xml-editor/README.md) for setup and details about the XML folder structure and editor features.
