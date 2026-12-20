@@ -115,6 +115,9 @@ abstract class DocumentBase
 	protected void parseTemplate(Node n, Object template)
 	{
 		n = n.getFirstChild();
+		while (n != null && n.getNodeType() != Node.ELEMENT_NODE)
+			n = n.getNextSibling();
+
 		if (n == null)
 			return;
 		

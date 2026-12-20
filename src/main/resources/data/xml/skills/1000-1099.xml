@@ -520,7 +520,7 @@
 		<set name="mpConsume" val="#mpConsume"/>
 		<set name="magicLvl" val="#magicLvl"/>
 		<set name="power" val="#power"/>
-		<set name="target" val="UNDEAD"/>
+		<set name="target" val="ONE"/>
 		<set name="element" val="HOLY"/>
 		<set name="reuseDelay" val="4000"/>
 		<set name="hitTime" val="2500"/>
@@ -536,13 +536,12 @@
 		<enchant2 name="mpConsume" val="#ench2MpConsume"/>
 		<enchant2 name="mpInitialConsume" val="#ench2mpInitialConsume"/>
 		<for>
+			<cond>
+				<target race_id="1" />
+			</cond>
 			<effect name="Debuff" time="10" val="0.4" effectPower="80" effectType="DEBUFF" stackOrder="2" stackType="speed_down_undead" count="10">
-				<mul stat="mDef" val="0.5">
-					<target race_id="1" />
-				</mul>
-				<!-- <mul stat="runSpd" val="0.5">
-					<target race_id="1" /> undead monsters
-				</mul> -->
+				<mul stat="mDef" val="0.5"/>
+				<mul stat="runSpd" val="0.4"/>
 			</effect>
 		</for>
 	</skill>
@@ -555,7 +554,7 @@
 		<set name="mpConsume" val="#mpConsume"/>
 		<set name="magicLvl" val="#magicLvl"/>
 		<set name="power" val="#power"/>
-		<set name="target" val="UNDEAD"/>
+		<set name="target" val="ONE"/>
 		<set name="element" val="HOLY"/>
 		<set name="reuseDelay" val="4000"/>
 		<set name="hitTime" val="2500"/>
@@ -566,13 +565,12 @@
 		<set name="castRange" val="400"/>
 		<set name="effectRange" val="900"/>
 		<for>
+			<cond>
+				<target race_id="1" />
+			</cond>
 			<effect name="Debuff" time="10" val="0.7" effectPower="80" effectType="DEBUFF" stackOrder="2" stackType="sspeed_down_undead" count="10">
-				<mul stat="mDef" val="0.8">
-					<target race_id="1" />
-				</mul>
-				<!-- <mul stat="runSpd" val="0.5">
-					<target race_id="1" /> undead monsters
-				</mul> -->
+				<mul stat="mDef" val="0.8"/>
+				<mul stat="runSpd" val="0.7"/>
 			</effect>
 		</for>
 	</skill>
