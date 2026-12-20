@@ -1,6 +1,6 @@
 plugins {
-    id 'org.jetbrains.kotlin.jvm' version '1.8.22'
-    id("org.jetbrains.kotlin.plugin.serialization") version "1.8.22"
+    id 'org.jetbrains.kotlin.jvm' version '2.5.0'
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
     id 'java'
     id 'application'
 }
@@ -47,7 +47,7 @@ dependencies {
 }
 
 jar {
-    archivesBaseName  = 'l2jserver'
+    archiveBaseName = 'l2jserver'
     manifest {
         attributes(
             "Main-Class": "net.sf.l2j.Server"
