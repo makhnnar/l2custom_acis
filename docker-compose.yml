@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: l2_db
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: acis
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./src/main/resources/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  loginserver:
+    build: .
+    container_name: l2_loginserver
+    restart: unless-stopped
+    working_dir: /opt/l2custom_acis/login
+    command: ["java", "-Xmx32m", "-cp", "./libs/*:l2jserver.jar", "net.sf.l2j.loginserver.LoginServer"]
+    ports:
+      - "2106:2106"
+      - "9014:9014"
+    volumes:
+      - ./docker/config/loginserver.properties:/opt/l2custom_acis/login/config/loginserver.properties:ro
+      - login_logs:/opt/l2custom_acis/login/log
+    depends_on:
+      db:
+        condition: service_healthy
+
+  gameserver:
+    build: .
+    container_name: l2_gameserver
+    restart: unless-stopped
+    working_dir: /opt/l2custom_acis/game
+    command: ["java", "-Xmx2G", "-cp", "./libs/*:l2jserver.jar", "net.sf.l2j.gameserver.GameServer"]
+    ports:
+      - "7777:7777"
+    volumes:
+      - ./docker/config/server.properties:/opt/l2custom_acis/game/config/server.properties:ro
+      - game_logs:/opt/l2custom_acis/game/log
+    depends_on:
+      db:
+        condition: service_healthy
+      loginserver:
+        condition: service_started
+
+volumes:
+  db_data:
+  login_logs:
+  game_logs:

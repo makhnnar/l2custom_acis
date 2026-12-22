@@ -1,0 +1,7 @@
+.git
+.idea
+.gradle
+build
+local.properties
+xml-editor/node_modules
+*.log

@@ -3,16 +3,16 @@ trap finish 2
 configure() {
 
 # Loginserver
-LSDBHOST="localhost"
-LSDB="acis"
-LSUSER="root"
-LSPASS=""
+LSDBHOST="${LSDBHOST:-localhost}"
+LSDB="${LSDB:-acis}"
+LSUSER="${LSUSER:-root}"
+LSPASS="${LSPASS:-}"
 
 # Gameserver
-GSDBHOST="localhost"
-GSDB="acis"
-GSUSER="root"
-GSPASS=""
+GSDBHOST="${GSDBHOST:-localhost}"
+GSDB="${GSDB:-acis}"
+GSUSER="${GSUSER:-root}"
+GSPASS="${GSPASS:-}"
 
 echo "                        aCis database installation"
 echo "                        __________________________"
