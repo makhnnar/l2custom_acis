@@ -23,6 +23,25 @@ import {
   type FormFieldDef,
   type RecordFormDescriptor,
 } from "./families.ts";
+import {
+  addChildToSkillNode,
+  addSkillEnchantEntry,
+  addSkillSectionChild,
+  addSkillSet,
+  addSkillTable,
+  canSafelyEditSkillNode,
+  getSkillEnchantEntries,
+  getSkillTables,
+  isWhitespaceArraySet,
+  removeSkillElement,
+  serializeWhitespaceArray,
+  SKILL_CORE_FIELDS,
+  SKILL_KNOWN_DIRECT_TAGS,
+  SKILL_NODE_FAMILIES,
+  tokenizeWhitespaceArray,
+  updateSkillNodeAttr,
+  updateSkillTableText,
+} from "./skills.ts";
 
 export type FormViewCallbacks = {
   getPath: () => string | null;
@@ -68,6 +87,7 @@ export class FormViewController {
       detection.family !== "multisell" &&
       detection.family !== "items" &&
       detection.family !== "npcs" &&
+      detection.family !== "skills" &&
       detection.descriptor.source === "inferred";
 
     this.container.innerHTML = "";
@@ -105,6 +125,9 @@ export class FormViewController {
       case "npcs":
         this.renderNpcs(body, detection.root, content);
         break;
+      case "skills":
+        this.renderSkills(body, detection.root, content);
+        break;
       default:
         this.renderDescriptorForm(body, detection.descriptor, detection.root, content);
         break;
@@ -131,7 +154,7 @@ export class FormViewController {
           <h3>${escapeHtml(title)}</h3>
           <p>${escapeHtml(copy)}</p>
           ${detail ? `<pre class="form-error-detail">${escapeHtml(detail)}</pre>` : ""}
-          <p class="form-supported-note">Explicit templates: <code>armorSets.xml</code>, <code>accessLevels.xml</code>, <code>announcements.xml</code>, <code>teleports.xml</code>, <code>instantTeleports.xml</code>, <code>buyLists.xml</code>, <code>bufferSkills.xml</code>, <code>summonItems.xml</code>, <code>multisell/*.xml</code>, <code>items/*.xml</code>, and <code>npcs/*.xml</code>. Regular repeated-record files are also inferred automatically when safe.</p>
+          <p class="form-supported-note">Explicit templates: <code>armorSets.xml</code>, <code>accessLevels.xml</code>, <code>announcements.xml</code>, <code>teleports.xml</code>, <code>instantTeleports.xml</code>, <code>buyLists.xml</code>, <code>bufferSkills.xml</code>, <code>summonItems.xml</code>, <code>multisell/*.xml</code>, <code>items/*.xml</code>, <code>npcs/*.xml</code>, and <code>skills/*.xml</code>. Regular repeated-record files are also inferred automatically when safe.</p>
           <button type="button" class="button button-save form-fallback-btn">Switch to Code mode</button>
         </div>
       </div>
@@ -867,6 +890,672 @@ export class FormViewController {
         );
       },
     );
+  }
+
+  private applySafeSkillEdit(detail: HTMLElement, fn: () => string): void {
+    try {
+      this.callbacks.onApplyEdit(fn());
+    } catch (err) {
+      const existing = detail.querySelector(".form-skill-error");
+      existing?.remove();
+      const notice = document.createElement("div");
+      notice.className = "form-error-detail form-skill-error";
+      notice.textContent = err instanceof Error ? err.message : "Could not apply edit safely.";
+      detail.prepend(notice);
+    }
+  }
+
+  private renderSkills(body: HTMLElement, root: XmlElement, content: string): void {
+    const skillEls = findChildElements(root, "skill");
+    const items = skillEls.map((el) => ({
+      title: getAttr(el, "name") || `Skill #${getAttr(el, "id") ?? "?"}`,
+      subtitle: `#${getAttr(el, "id") ?? "?"} · ${getAttr(el, "levels") ?? "?"} lvls`,
+      rawText: `${getAttr(el, "id") ?? ""} ${getAttr(el, "name") ?? ""} ${getAttr(el, "levels") ?? ""}`,
+    }));
+
+    const knownSkillAttrs = new Set(SKILL_CORE_FIELDS.map((f) => f.attr));
+
+    this.renderMasterDetail(
+      body,
+      items,
+      "Add Skill",
+      () => {
+        this.selectedRecordIndex = skillEls.length;
+        this.callbacks.onApplyEdit(
+          addRecordToParent(
+            content,
+            root,
+            `<skill id="99999" levels="1" name="New Skill">\n\t<set name="target" val="SELF"/>\n\t<set name="skillType" val="BUFF"/>\n\t<set name="operateType" val="ACTIVE"/>\n</skill>`,
+          ),
+        );
+      },
+      (detail, idx) => {
+        const skillEl = skillEls[idx]!;
+        const titleBar = document.createElement("div");
+        titleBar.className = "form-detail-header";
+        titleBar.innerHTML = `<h3>${escapeHtml(items[idx]!.title)}</h3>`;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "button form-danger-btn";
+        removeBtn.textContent = "Remove skill";
+        removeBtn.addEventListener("click", () => {
+          this.selectedRecordIndex = Math.max(0, idx - 1);
+          this.callbacks.onApplyEdit(removeRecord(content, skillEl));
+        });
+        titleBar.append(removeBtn);
+        detail.append(titleBar);
+
+        const coreGrid = document.createElement("div");
+        coreGrid.className = "form-grid";
+        for (const field of SKILL_CORE_FIELDS) {
+          coreGrid.append(
+            this.createFieldControl(field, getAttr(skillEl, field.attr) ?? "", (val) => {
+              this.callbacks.onApplyEdit(
+                updateRecordAttribute(content, skillEl, field.attr, val, field.optional),
+              );
+            }),
+          );
+        }
+        detail.append(coreGrid);
+
+        const unknownSkillAttrs = getUnknownAttributes(skillEl, knownSkillAttrs);
+        if (unknownSkillAttrs.length > 0) {
+          this.renderPreservedAttrsNotice(detail, unknownSkillAttrs);
+        }
+
+        this.renderSkillPropertiesSection(detail, skillEl, content);
+        this.renderSkillTablesSection(detail, skillEl, content);
+        this.renderSkillEnchantSection(detail, skillEl, content, 1);
+        this.renderSkillEnchantSection(detail, skillEl, content, 2);
+
+        this.renderSkillTreeSection(detail, skillEl, content, "for", "Effects (<for>)");
+        this.renderSkillTreeSection(detail, skillEl, content, "cond", "Conditions (<cond>)");
+        this.renderSkillTreeSection(
+          detail,
+          skillEl,
+          content,
+          "enchant1for",
+          "Enchant 1 Effects (<enchant1for>)",
+        );
+        this.renderSkillTreeSection(
+          detail,
+          skillEl,
+          content,
+          "enchant2for",
+          "Enchant 2 Effects (<enchant2for>)",
+        );
+
+        this.renderUnknownNotice(detail, getUnknownChildTags(skillEl, SKILL_KNOWN_DIRECT_TAGS));
+      },
+    );
+  }
+
+  private renderSkillPropertiesSection(
+    detail: HTMLElement,
+    skillEl: XmlElement,
+    content: string,
+  ): void {
+    const sets = getSetEntries(skillEl);
+    const section = document.createElement("div");
+    section.className = "form-subcard";
+
+    const header = document.createElement("div");
+    header.className = "form-section-header";
+    header.innerHTML = `<h4>Properties (&lt;set name val&gt;) (${sets.length})</h4>`;
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "button button-quiet";
+    addBtn.textContent = "+ Add";
+    addBtn.addEventListener("click", () => {
+      this.applySafeSkillEdit(detail, () => addSkillSet(content, skillEl));
+    });
+    header.append(addBtn);
+    section.append(header);
+
+    if (sets.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-copy";
+      empty.textContent = "None defined.";
+      section.append(empty);
+      detail.append(section);
+      return;
+    }
+
+    const rows = document.createElement("div");
+    rows.className = "form-kv-list";
+    for (const el of sets) {
+      const nameVal = getAttr(el, "name") ?? "";
+      const valVal = getAttr(el, "val") ?? "";
+
+      const rowWrap = document.createElement("div");
+      rowWrap.className = "skill-set-entry";
+
+      const row = document.createElement("div");
+      row.className = "form-kv-row";
+
+      const nameInput = document.createElement("input");
+      nameInput.className = "form-input";
+      nameInput.type = "text";
+      nameInput.value = nameVal;
+      nameInput.placeholder = "Property";
+      nameInput.addEventListener("change", () => {
+        this.applySafeSkillEdit(detail, () => updateSkillNodeAttr(content, el, "name", nameInput.value));
+      });
+
+      const valInput = document.createElement("input");
+      valInput.className = "form-input";
+      valInput.type = "text";
+      valInput.value = valVal;
+      valInput.placeholder = "Value";
+      valInput.addEventListener("change", () => {
+        this.applySafeSkillEdit(detail, () => updateSkillNodeAttr(content, el, "val", valInput.value));
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "button form-danger-btn small";
+      delBtn.textContent = "×";
+      delBtn.title = "Remove property";
+      delBtn.addEventListener("click", () => {
+        this.applySafeSkillEdit(detail, () => removeSkillElement(content, el));
+      });
+
+      row.append(nameInput, valInput, delBtn);
+      rowWrap.append(row);
+
+      if (isWhitespaceArraySet(nameVal)) {
+        const tokens = tokenizeWhitespaceArray(valVal);
+        const tokenBar = document.createElement("div");
+        tokenBar.className = "skill-token-editor";
+
+        const chipList = document.createElement("div");
+        chipList.className = "form-chip-list";
+        for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
+          const token = tokens[tIdx]!;
+          const chip = document.createElement("span");
+          chip.className = "form-chip";
+          chip.append(document.createTextNode(token));
+          const chipDel = document.createElement("button");
+          chipDel.type = "button";
+          chipDel.className = "form-chip-del";
+          chipDel.textContent = "×";
+          chipDel.title = `Remove ${token}`;
+          chipDel.addEventListener("click", () => {
+            const nextTokens = tokens.filter((_, i) => i !== tIdx);
+            this.applySafeSkillEdit(detail, () =>
+              updateSkillNodeAttr(content, el, "val", serializeWhitespaceArray(nextTokens)),
+            );
+          });
+          chip.append(chipDel);
+          chipList.append(chip);
+        }
+
+        const addTokenRow = document.createElement("div");
+        addTokenRow.className = "form-inline-add";
+        const tokenInput = document.createElement("input");
+        tokenInput.type = "text";
+        tokenInput.className = "form-input";
+        tokenInput.placeholder = "Add token (e.g. BLEED)";
+        const addTokenBtn = document.createElement("button");
+        addTokenBtn.type = "button";
+        addTokenBtn.className = "button button-quiet";
+        addTokenBtn.textContent = "+ Token";
+        const commitAddToken = () => {
+          const next = tokenInput.value.trim();
+          if (!next) return;
+          const nextTokens = [...tokens, ...tokenizeWhitespaceArray(next)];
+          this.applySafeSkillEdit(detail, () =>
+            updateSkillNodeAttr(content, el, "val", serializeWhitespaceArray(nextTokens)),
+          );
+        };
+        addTokenBtn.addEventListener("click", commitAddToken);
+        tokenInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commitAddToken();
+          }
+        });
+        addTokenRow.append(tokenInput, addTokenBtn);
+        tokenBar.append(chipList, addTokenRow);
+        rowWrap.append(tokenBar);
+      }
+
+      rows.append(rowWrap);
+    }
+
+    section.append(rows);
+    detail.append(section);
+  }
+
+  private renderSkillTablesSection(
+    detail: HTMLElement,
+    skillEl: XmlElement,
+    content: string,
+  ): void {
+    const tables = getSkillTables(skillEl);
+    const section = document.createElement("div");
+    section.className = "form-subcard";
+
+    const header = document.createElement("div");
+    header.className = "form-section-header";
+    header.innerHTML = `<h4>Tables (&lt;table name&gt;) (${tables.length})</h4>`;
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "button button-quiet";
+    addBtn.textContent = "+ Add";
+    addBtn.addEventListener("click", () => {
+      this.applySafeSkillEdit(detail, () => addSkillTable(content, skillEl));
+    });
+    header.append(addBtn);
+    section.append(header);
+
+    if (tables.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-copy";
+      empty.textContent = "No tables defined.";
+      section.append(empty);
+      detail.append(section);
+      return;
+    }
+
+    const rows = document.createElement("div");
+    rows.className = "form-kv-list";
+    for (const tableEl of tables) {
+      const tableName = getAttr(tableEl, "name") ?? "";
+      const rawText = getElementText(tableEl);
+      const tokenCount = tokenizeWhitespaceArray(rawText).length;
+
+      const row = document.createElement("div");
+      row.className = "skill-table-row";
+
+      const nameInput = document.createElement("input");
+      nameInput.className = "form-input";
+      nameInput.type = "text";
+      nameInput.value = tableName;
+      nameInput.placeholder = "#tableName";
+      nameInput.addEventListener("change", () => {
+        this.applySafeSkillEdit(detail, () => updateSkillNodeAttr(content, tableEl, "name", nameInput.value));
+      });
+
+      const textInput = document.createElement("input");
+      textInput.className = "form-input skill-table-values";
+      textInput.type = "text";
+      textInput.value = rawText;
+      textInput.placeholder = "Space-separated values";
+      textInput.title = `${tokenCount} value${tokenCount === 1 ? "" : "s"}`;
+      textInput.addEventListener("change", () => {
+        this.applySafeSkillEdit(detail, () => updateSkillTableText(content, tableEl, textInput.value));
+      });
+
+      const countBadge = document.createElement("span");
+      countBadge.className = "form-unknown-badge";
+      countBadge.textContent = `${tokenCount}`;
+      countBadge.title = `${tokenCount} tokenized values`;
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "button form-danger-btn small";
+      delBtn.textContent = "×";
+      delBtn.title = "Remove table";
+      delBtn.addEventListener("click", () => {
+        this.applySafeSkillEdit(detail, () => removeSkillElement(content, tableEl));
+      });
+
+      row.append(nameInput, textInput, countBadge, delBtn);
+      rows.append(row);
+    }
+
+    section.append(rows);
+    detail.append(section);
+  }
+
+  private renderSkillEnchantSection(
+    detail: HTMLElement,
+    skillEl: XmlElement,
+    content: string,
+    slot: 1 | 2,
+  ): void {
+    const entries = getSkillEnchantEntries(skillEl, slot);
+    const section = document.createElement("div");
+    section.className = "form-subcard";
+
+    const header = document.createElement("div");
+    header.className = "form-section-header";
+    header.innerHTML = `<h4>Enchant ${slot} (&lt;enchant${slot}&gt;) (${entries.length})</h4>`;
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "button button-quiet";
+    addBtn.textContent = `+ Add Enchant ${slot}`;
+    addBtn.addEventListener("click", () => {
+      this.applySafeSkillEdit(detail, () => addSkillEnchantEntry(content, skillEl, slot));
+    });
+    header.append(addBtn);
+    section.append(header);
+
+    if (entries.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-copy";
+      empty.textContent = `No Enchant ${slot} entries defined.`;
+      section.append(empty);
+      detail.append(section);
+      return;
+    }
+
+    const rows = document.createElement("div");
+    rows.className = "form-kv-list";
+    for (const el of entries) {
+      const row = document.createElement("div");
+      row.className = "form-kv-row";
+
+      const nameInput = document.createElement("input");
+      nameInput.className = "form-input";
+      nameInput.type = "text";
+      nameInput.value = getAttr(el, "name") ?? "";
+      nameInput.placeholder = "Property";
+      nameInput.addEventListener("change", () => {
+        this.applySafeSkillEdit(detail, () => updateSkillNodeAttr(content, el, "name", nameInput.value));
+      });
+
+      const valInput = document.createElement("input");
+      valInput.className = "form-input";
+      valInput.type = "text";
+      valInput.value = getAttr(el, "val") ?? "";
+      valInput.placeholder = "Value";
+      valInput.addEventListener("change", () => {
+        this.applySafeSkillEdit(detail, () => updateSkillNodeAttr(content, el, "val", valInput.value));
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "button form-danger-btn small";
+      delBtn.textContent = "×";
+      delBtn.title = `Remove Enchant ${slot} entry`;
+      delBtn.addEventListener("click", () => {
+        this.applySafeSkillEdit(detail, () => removeSkillElement(content, el));
+      });
+
+      row.append(nameInput, valInput, delBtn);
+      rows.append(row);
+    }
+
+    section.append(rows);
+    detail.append(section);
+  }
+
+  private renderSkillTreeSection(
+    detail: HTMLElement,
+    skillEl: XmlElement,
+    content: string,
+    sectionTag: "for" | "enchant1for" | "enchant2for" | "cond",
+    title: string,
+  ): void {
+    const sectionEls = findChildElements(skillEl, sectionTag);
+    const sectionEl = sectionEls[0] ?? null;
+    const childEls = sectionEl ? findChildElements(sectionEl) : [];
+    const family = SKILL_NODE_FAMILIES[sectionTag]!;
+    const colKey = `skills:${sectionTag}`;
+
+    const detailsEl = document.createElement("details");
+    detailsEl.className = "form-collapsible";
+    detailsEl.open = !this.collapsedCollections.has(colKey);
+    detailsEl.addEventListener("toggle", () => {
+      if (detailsEl.open) {
+        this.collapsedCollections.delete(colKey);
+      } else {
+        this.collapsedCollections.add(colKey);
+      }
+    });
+
+    const summary = document.createElement("summary");
+    summary.className = "form-collapsible-summary";
+    const summaryTitle = document.createElement("span");
+    summaryTitle.className = "form-collapsible-title";
+    summaryTitle.textContent = `${title} (${childEls.length})`;
+
+    const controls = document.createElement("div");
+    controls.className = "skill-section-controls";
+
+    const addSelect = document.createElement("select");
+    addSelect.className = "skill-tag-select";
+    for (const allowed of family.allowedChildren) {
+      const opt = document.createElement("option");
+      opt.value = allowed;
+      opt.textContent = `<${allowed}>`;
+      addSelect.append(opt);
+    }
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "button button-quiet";
+    addBtn.textContent = "+ Add";
+    addBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.collapsedCollections.delete(colKey);
+      this.applySafeSkillEdit(detail, () =>
+        addSkillSectionChild(content, skillEl, sectionTag, addSelect.value),
+      );
+    });
+    addSelect.addEventListener("click", (e) => e.stopPropagation());
+
+    controls.append(addSelect, addBtn);
+    if (sectionEl) {
+      const removeSecBtn = document.createElement("button");
+      removeSecBtn.type = "button";
+      removeSecBtn.className = "button form-danger-btn small";
+      removeSecBtn.textContent = "Remove section";
+      removeSecBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.applySafeSkillEdit(detail, () => removeSkillElement(content, sectionEl));
+      });
+      controls.append(removeSecBtn);
+    }
+
+    summary.append(summaryTitle, controls);
+    detailsEl.append(summary);
+
+    const colBody = document.createElement("div");
+    colBody.className = "form-collapsible-body";
+
+    if (!sectionEl) {
+      const empty = document.createElement("p");
+      empty.className = "empty-copy";
+      empty.textContent = `No <${sectionTag}> section defined.`;
+      colBody.append(empty);
+    } else {
+      const safety = canSafelyEditSkillNode(sectionEl);
+      if (!safety.safe) {
+        const preserved = document.createElement("div");
+        preserved.className = "form-preserved-notice";
+        preserved.textContent = safety.reason ?? "Preserved content.";
+        colBody.append(preserved);
+      } else {
+        if (family.knownAttrs.length > 0) {
+          this.renderSkillNodeAttrs(colBody, detail, sectionEl, family.knownAttrs, content);
+        }
+        const unknownAttrs = getUnknownAttributes(sectionEl, new Set(family.knownAttrs));
+        if (unknownAttrs.length > 0) {
+          this.renderPreservedAttrsNotice(colBody, unknownAttrs);
+        }
+
+        if (childEls.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-copy";
+          empty.textContent = `No child nodes in <${sectionTag}>.`;
+          colBody.append(empty);
+        } else {
+          for (const child of childEls) {
+            this.renderSkillTreeNode(colBody, detail, child, content, 0);
+          }
+        }
+      }
+    }
+
+    detailsEl.append(colBody);
+    detail.append(detailsEl);
+  }
+
+  private renderSkillNodeAttrs(
+    container: HTMLElement,
+    detail: HTMLElement,
+    nodeEl: XmlElement,
+    knownAttrs: string[],
+    content: string,
+  ): void {
+    const knownSet = new Set(knownAttrs);
+    const presentKnown = nodeEl.attrs.filter((a) => knownSet.has(a.name));
+    const missingKnown = knownAttrs.filter((name) => !nodeEl.attrs.some((a) => a.name === name));
+
+    if (presentKnown.length > 0 || missingKnown.length > 0) {
+      const attrGrid = document.createElement("div");
+      attrGrid.className = "skill-attr-grid";
+
+      for (const attr of presentKnown) {
+        const fieldWrap = document.createElement("label");
+        fieldWrap.className = "skill-attr-field";
+        const lbl = document.createElement("span");
+        lbl.className = "form-field-label";
+        lbl.textContent = attr.name;
+
+        const input = document.createElement("input");
+        input.className = "form-input";
+        input.type = "text";
+        input.value = attr.value;
+        input.addEventListener("change", () => {
+          this.applySafeSkillEdit(detail, () =>
+            updateSkillNodeAttr(content, nodeEl, attr.name, input.value),
+          );
+        });
+        fieldWrap.append(lbl, input);
+        attrGrid.append(fieldWrap);
+      }
+
+      if (missingKnown.length > 0) {
+        const addAttrWrap = document.createElement("div");
+        addAttrWrap.className = "skill-add-attr";
+        const select = document.createElement("select");
+        select.className = "skill-tag-select";
+        for (const name of missingKnown) {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          select.append(opt);
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "button button-quiet";
+        btn.textContent = "+ Attr";
+        btn.addEventListener("click", () => {
+          this.applySafeSkillEdit(detail, () =>
+            updateSkillNodeAttr(content, nodeEl, select.value, ""),
+          );
+        });
+        addAttrWrap.append(select, btn);
+        attrGrid.append(addAttrWrap);
+      }
+
+      container.append(attrGrid);
+    }
+  }
+
+  private renderSkillTreeNode(
+    container: HTMLElement,
+    detail: HTMLElement,
+    nodeEl: XmlElement,
+    content: string,
+    depth: number,
+  ): void {
+    const safety = canSafelyEditSkillNode(nodeEl);
+    if (!safety.safe) {
+      const preserved = document.createElement("div");
+      preserved.className = "form-preserved-notice skill-preserved-node";
+      const attrSummary = nodeEl.attrs.map((a) => `${a.name}="${a.value}"`).join(" ");
+      preserved.innerHTML = `
+        <strong>Preserved <code>&lt;${escapeHtml(nodeEl.name)}&gt;</code></strong>
+        ${attrSummary ? `<code>${escapeHtml(attrSummary)}</code> ` : ""}
+        <span>${escapeHtml(safety.reason ?? "Preserved unchanged; edit in Code mode.")}</span>
+      `;
+      container.append(preserved);
+      return;
+    }
+
+    const family = SKILL_NODE_FAMILIES[nodeEl.name]!;
+    const card = document.createElement("div");
+    card.className = "skill-tree-node";
+    if (depth > 0) {
+      card.dataset.depth = String(depth);
+    }
+
+    const top = document.createElement("div");
+    top.className = "skill-tree-node-top";
+
+    const tagBadge = document.createElement("span");
+    tagBadge.className = "skill-node-tag";
+    tagBadge.textContent = `<${nodeEl.name}>`;
+
+    const summaryText = nodeEl.attrs
+      .slice(0, 3)
+      .map((a) => `${a.name}="${a.value}"`)
+      .join(" ");
+    const summarySpan = document.createElement("span");
+    summarySpan.className = "skill-node-summary";
+    summarySpan.textContent = summaryText;
+
+    const actions = document.createElement("div");
+    actions.className = "skill-node-actions";
+
+    if (family.allowedChildren.length > 0) {
+      const childSelect = document.createElement("select");
+      childSelect.className = "skill-tag-select";
+      for (const allowed of family.allowedChildren) {
+        const opt = document.createElement("option");
+        opt.value = allowed;
+        opt.textContent = `<${allowed}>`;
+        childSelect.append(opt);
+      }
+      const addChildBtn = document.createElement("button");
+      addChildBtn.type = "button";
+      addChildBtn.className = "button button-quiet";
+      addChildBtn.textContent = "+ Child";
+      addChildBtn.addEventListener("click", () => {
+        this.applySafeSkillEdit(detail, () =>
+          addChildToSkillNode(content, nodeEl, childSelect.value),
+        );
+      });
+      actions.append(childSelect, addChildBtn);
+    }
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "button form-danger-btn small";
+    delBtn.textContent = "Remove";
+    delBtn.addEventListener("click", () => {
+      this.applySafeSkillEdit(detail, () => removeSkillElement(content, nodeEl));
+    });
+    actions.append(delBtn);
+
+    top.append(tagBadge, summarySpan, actions);
+    card.append(top);
+
+    this.renderSkillNodeAttrs(card, detail, nodeEl, family.knownAttrs, content);
+
+    const unknownAttrs = getUnknownAttributes(nodeEl, new Set(family.knownAttrs));
+    if (unknownAttrs.length > 0) {
+      this.renderPreservedAttrsNotice(card, unknownAttrs);
+    }
+
+    const children = findChildElements(nodeEl);
+    if (children.length > 0) {
+      const childWrap = document.createElement("div");
+      childWrap.className = "skill-tree-children";
+      for (const child of children) {
+        this.renderSkillTreeNode(childWrap, detail, child, content, depth + 1);
+      }
+      card.append(childWrap);
+    }
+
+    container.append(card);
   }
 
   private renderKeyValuePairSection(

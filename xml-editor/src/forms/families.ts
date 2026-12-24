@@ -14,6 +14,7 @@ import {
   type AttrStats,
   type StructuralCandidate,
 } from "./inspector.ts";
+import { isSkillsFile } from "./skills.ts";
 
 export type FormFieldType = "text" | "number" | "boolean" | "enum";
 
@@ -63,18 +64,19 @@ export type FormFamilyId =
   | "multisell"
   | "items"
   | "npcs"
+  | "skills"
   | "generic";
 
 export type FormDetection =
   | {
       supported: true;
-      family: "multisell" | "items" | "npcs";
+      family: "multisell" | "items" | "npcs" | "skills";
       label: string;
       root: XmlElement;
     }
   | {
       supported: true;
-      family: Exclude<FormFamilyId, "multisell" | "items" | "npcs">;
+      family: Exclude<FormFamilyId, "multisell" | "items" | "npcs" | "skills">;
       label: string;
       root: XmlElement;
       descriptor: RecordFormDescriptor;
@@ -447,6 +449,9 @@ export function detectFormFamily(path: string, source: string): FormDetection {
   }
   if (normalized.startsWith("npcs/")) {
     return { supported: true, family: "npcs", label: "NPCs", root };
+  }
+  if (isSkillsFile(normalized, root)) {
+    return { supported: true, family: "skills", label: "Skills", root };
   }
 
   const pathMatch = EXPLICIT_DESCRIPTORS.find((desc) => desc.matchPath?.(normalized, fileName));

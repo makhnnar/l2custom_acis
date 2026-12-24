@@ -68,6 +68,7 @@ Structured forms are available through **explicit templates** and **conservative
   - `multisell/*.xml` (`<npcs>` list and `<item>` `<ingredient>`/`<production>` pairs)
   - `items/*.xml` (`<item>` core fields, `<set>` properties, and `<for>` stats)
   - `npcs/*.xml` (`<npc>` core fields, `<ai>`, `<skills>`, and `<set>` properties)
+  - `skills/*.xml` (`<skill>` core attributes including `enchantLevels1`/`enchantLevels2`, ordered `<set>` properties with whitespace-array token editing for `negateStats`, `<table>` value tables, fixed `<enchant1>`/`<enchant2>` groups, and a bounded tree editor for `<for>`, `<cond>`, `<enchant1for>`, and `<enchant2for>`). Unrecognized nested tags, unknown attributes, and inline-text nodes are visibly marked as preserved and remain editable in Code mode.
 - **Inferred forms**: Other `<list>` files containing repeated sibling records with consistent attributes and optional flat child collections are rendered with a conservative generic form. Numbers and booleans are inferred only when all observed values match; reference kinds are never guessed from attribute names alone, and fields are marked unverified.
 - **Code-only fallback**: Documents with XML syntax errors, mixed root element types, deeply nested structures, inline text content, or encoded attribute lists (such as `recipes.xml` `material="1864-4;1869-2"`) fall back to Code mode with an explanation and leave the source draft untouched. Unsupported child sections or attributes inside supported entities (such as `<drops>` or `<cond>`) are preserved unchanged.
 
