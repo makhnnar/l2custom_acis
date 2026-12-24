@@ -10,12 +10,49 @@ services:
       - "3306:3306"
     volumes:
       - db_data:/var/lib/mysql
-      - ./src/main/resources/sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  database-setup:
+    image: mariadb:10.11
+    entrypoint: ["/bin/bash", "/opt/l2custom_acis/tools/database_installer.sh"]
+    environment:
+      DB_SETUP_MODE: ensure
+      LSDBHOST: db
+      LSDB: acis
+      LSUSER: root
+      LSPASS: ""
+      GSDBHOST: db
+      GSDB: acis
+      GSUSER: root
+      GSPASS: ""
+    volumes:
+      - ./src/main/resources/tools:/opt/l2custom_acis/tools:ro
+      - ./src/main/resources/sql:/opt/l2custom_acis/sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  gameserver-registration:
+    build: .
+    working_dir: /opt/l2custom_acis/login
+    command:
+      - java
+      - -cp
+      - "./libs/*:l2jserver.jar"
+      - net.sf.l2j.gsregistering.GameServerProvisioner
+      - /var/lib/l2custom_acis/hexid.txt
+      - /opt/l2custom_acis/game/config/server.properties
+    volumes:
+      - ./docker/config/loginserver.properties:/opt/l2custom_acis/login/config/loginserver.properties:ro
+      - ./docker/config/server.properties:/opt/l2custom_acis/game/config/server.properties:ro
+      - game_identity:/var/lib/l2custom_acis
+    depends_on:
+      database-setup:
+        condition: service_completed_successfully
 
   loginserver:
     build: .
@@ -30,23 +67,22 @@ services:
       - ./docker/config/loginserver.properties:/opt/l2custom_acis/login/config/loginserver.properties:ro
       - login_logs:/opt/l2custom_acis/login/log
     depends_on:
-      db:
-        condition: service_healthy
+      gameserver-registration:
+        condition: service_completed_successfully
 
   gameserver:
     build: .
     container_name: l2_gameserver
     restart: unless-stopped
     working_dir: /opt/l2custom_acis/game
-    command: ["java", "-Xmx2G", "-cp", "./libs/*:l2jserver.jar", "net.sf.l2j.gameserver.GameServer"]
+    entrypoint: ["/usr/local/bin/start-gameserver"]
     ports:
       - "7777:7777"
     volumes:
       - ./docker/config/server.properties:/opt/l2custom_acis/game/config/server.properties:ro
+      - game_identity:/var/lib/l2custom_acis:ro
       - game_logs:/opt/l2custom_acis/game/log
     depends_on:
-      db:
-        condition: service_healthy
       loginserver:
         condition: service_started
 
@@ -54,3 +90,4 @@ volumes:
   db_data:
   login_logs:
   game_logs:
+  game_identity:

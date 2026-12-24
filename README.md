@@ -57,3 +57,38 @@ Some of those modifications are:
 
 - Run the local Bun-based editor in `xml-editor/` to browse and edit the XML files under `src/main/resources/data/xml`.
 - See [`xml-editor/README.md`](xml-editor/README.md) for setup and details about the XML folder structure and editor features.
+
+## Docker
+
+Run the complete stack with:
+
+```sh
+docker compose up --build -d
+```
+
+Compose waits for MariaDB, initializes the L2 schema if it is empty, and
+registers or recovers the GameServer identity before starting loginserver and
+gameserver. The identity is kept in the `game_identity` volume and reused on
+subsequent starts. If the identity conflicts with the database registration,
+setup fails instead of silently creating another registration.
+
+To deliberately rebuild the L2 tables and data, stop both servers and run the
+explicit destructive setup mode:
+
+```sh
+docker compose stop loginserver gameserver
+docker compose run --rm -e DB_SETUP_MODE=fresh database-setup
+docker compose run --rm gameserver-registration
+docker compose up -d
+```
+
+The fresh mode deletes and recreates the L2 tables in the configured
+`acis` database; it does not remove Docker volumes. Back up the database
+before using it:
+
+```sh
+docker compose exec -T db mariadb-dump -uroot acis > acis-backup.sql
+```
+
+`docker compose down` preserves the database and GameServer identity. Avoid
+`docker compose down -v` unless you explicitly intend to delete those volumes.
