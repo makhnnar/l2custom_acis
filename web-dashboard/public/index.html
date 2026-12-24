@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aden Server Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Aden dashboard home"><span class="brand-mark">A</span><span>ADEN <small>SERVER CONSOLE</small></span></a>
+    <div class="live-status"><i></i><span id="connection">Connecting</span><span class="divider"></span><span id="updated">Waiting for log stream</span></div>
+  </header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">OPERATIONS / OVERVIEW</p><h1>Server console</h1><p class="subhead">Live activity and runtime configuration for your world.</p></div><div class="refresh-chip"><span class="pulse"></span> LIVE · 2 SEC</div></section>
+    <section class="server-grid">
+      <article class="server-card"><div class="card-head"><div class="server-title"><span class="server-icon">LS</span><div><h2>Login server</h2><p>Authentication gateway</p></div></div><span class="state"><i></i> LIVE</span></div><div class="log-meta"><span id="login-file">Waiting for log file</span><span>LAST 250 LINES</span></div><pre class="log-window" id="login-log"><span class="placeholder">Waiting for login server output…</span></pre></article>
+      <article class="server-card"><div class="card-head"><div class="server-title"><span class="server-icon game">GS</span><div><h2>Game server</h2><p>World and gameplay</p></div></div><span class="state"><i></i> LIVE</span></div><div class="log-meta"><span id="game-file">Waiting for log file</span><span>LAST 250 LINES</span></div><pre class="log-window" id="game-log"><span class="placeholder">Waiting for game server output…</span></pre></article>
+    </section>
+    <section class="config-section"><div class="section-heading"><div><p class="eyebrow">CMSAPI / RUNTIME</p><h2>Configuration</h2><p class="subhead">Load a configuration resource, edit its JSON, then apply it to the running server.</p></div><span class="api-pill"><i></i> API · :8080</span></div>
+      <div class="config-panel"><div class="config-controls"><label for="config-resource">RESOURCE</label><select id="config-resource"><option value="serverConfig">Server settings</option><option value="playersConfig">Player settings</option><option value="npcsConfig">NPC settings</option><option value="loginServerConfig">Login server settings</option><option value="clanConfig">Clan settings</option><option value="eventConfig">Event settings</option></select><button id="load-config" class="button secondary">Reload</button><span class="spacer"></span><span id="config-message" class="message">Select a resource to begin.</span><button id="save-config" class="button primary">Apply changes <span>↗</span></button></div><textarea id="config-json" spellcheck="false" aria-label="Configuration JSON" placeholder="Choose a resource and select Reload"></textarea><div class="editor-foot"><span>JSON · changes apply through cmsAPI</span><span id="editor-state">READ ONLY UNTIL LOADED</span></div></div>
+    </section>
+    <footer><span>ADEN OPERATIONS CONSOLE</span><span>Logs refresh automatically · Config updates apply in memory</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

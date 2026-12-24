@@ -86,6 +86,25 @@ services:
       loginserver:
         condition: service_started
 
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: l2_dashboard
+    restart: unless-stopped
+    environment:
+      CMS_API_URL: http://gameserver:8080
+      LOGIN_LOG_DIR: /logs/login
+      GAME_LOG_DIR: /logs/game
+    ports:
+      - "8088:8088"
+    volumes:
+      - login_logs:/logs/login:ro
+      - game_logs:/logs/game:ro
+    depends_on:
+      gameserver:
+        condition: service_started
+
 volumes:
   db_data:
   login_logs:

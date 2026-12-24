@@ -70,6 +70,14 @@ Run the complete stack with:
 docker compose up --build -d
 ```
 
+Open the operations dashboard at <http://localhost:8088> to follow the latest
+login and game server log files and edit the runtime configuration resources
+provided by `cmsAPI`. The API runs alongside the game server on the Compose
+network; the dashboard proxies its six configuration endpoints and reads the
+two log volumes. Applying a configuration calls the existing API and changes
+the running process in memory. The current API does not write those changes
+back to the mounted properties files, so changes reset when the server restarts.
+
 If `gameserver-registration` reports that `GameServerProvisioner` cannot be
 found, rebuild the project image without cache and recreate the services:
 

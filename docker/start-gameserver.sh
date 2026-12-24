@@ -12,4 +12,5 @@ if [ ! -s "$IDENTITY_FILE" ]; then
 fi
 
 cp "$IDENTITY_FILE" "$CONFIG_FILE"
+./startCmsServer.sh &
 exec java -Xmx2G -cp "./libs/*:l2jserver.jar" net.sf.l2j.gameserver.GameServer
