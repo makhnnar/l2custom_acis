@@ -58,6 +58,10 @@ Some of those modifications are:
 - Run the local Bun-based editor in `xml-editor/` to browse and edit the XML files under `src/main/resources/data/xml`.
 - See [`xml-editor/README.md`](xml-editor/README.md) for setup and details about the XML folder structure and editor features.
 
+*NPC HTML menus*
+
+- See [`NPC_HTML_MENUS_TUTORIAL.md`](NPC_HTML_MENUS_TUTORIAL.md) for how NPC HTML bypasses route to Java and how to add custom menu actions.
+
 ## Docker
 
 Run the complete stack with:
