@@ -1,0 +1,975 @@
+import { escapeHtml } from "../dom.ts";
+import type { ReferenceIndex, ReferenceKind } from "../types.ts";
+import { escapeXmlAttr, type XmlElement } from "../xml-cst.ts";
+import {
+  addItemStat,
+  addMultisellNpc,
+  addNpcSkill,
+  addRecordToParent,
+  detectFormFamily,
+  findChildElements,
+  getAttr,
+  getElementText,
+  getForStatEntries,
+  getMultisellSummary,
+  getSetEntries,
+  getUnknownAttributes,
+  getUnknownChildTags,
+  ITEM_CORE_FIELDS,
+  NPC_AI_FIELDS,
+  NPC_CORE_FIELDS,
+  removeRecord,
+  updateRecordAttribute,
+  type FormFieldDef,
+  type RecordFormDescriptor,
+} from "./families.ts";
+
+export type FormViewCallbacks = {
+  getPath: () => string | null;
+  getContent: () => string;
+  getIndex: () => ReferenceIndex;
+  onApplyEdit: (nextContent: string) => void;
+  onSwitchToCode: () => void;
+};
+
+export class FormViewController {
+  private selectedRecordIndex = 0;
+  private recordFilter = "";
+  private activeDatalistCounter = 0;
+  private collapsedCollections = new Set<string>();
+
+  constructor(
+    private readonly container: HTMLElement,
+    private readonly callbacks: FormViewCallbacks,
+  ) {}
+
+  resetSelection(): void {
+    this.selectedRecordIndex = 0;
+    this.recordFilter = "";
+    this.collapsedCollections.clear();
+  }
+
+  render(): void {
+    const path = this.callbacks.getPath();
+    if (!path) {
+      this.container.innerHTML = "";
+      return;
+    }
+
+    const content = this.callbacks.getContent();
+    const detection = detectFormFamily(path, content);
+
+    if (!detection.supported) {
+      this.renderFallback(detection.reason, detection.error ?? detection.detail);
+      return;
+    }
+
+    const isInferred =
+      detection.family !== "multisell" &&
+      detection.family !== "items" &&
+      detection.family !== "npcs" &&
+      detection.descriptor.source === "inferred";
+
+    this.container.innerHTML = "";
+    const shell = document.createElement("div");
+    shell.className = "form-shell";
+
+    const header = document.createElement("div");
+    header.className = "form-header";
+    header.innerHTML = `
+      <div>
+        <span class="eyebrow">${isInferred ? "INFERRED FORM" : "STRUCTURED FORM"} · ${escapeHtml(detection.label.toUpperCase())}</span>
+        <p class="form-subtitle">${
+          isInferred
+            ? "Types are inferred from observed values; field semantics are unverified. Unknown attributes and sections are preserved."
+            : "Edits update the shared draft directly while preserving comments and formatting."
+        }</p>
+      </div>
+      <button type="button" class="button button-quiet form-code-link">View in Code mode →</button>
+    `;
+    header.querySelector(".form-code-link")?.addEventListener("click", () => {
+      this.callbacks.onSwitchToCode();
+    });
+    shell.append(header);
+
+    const body = document.createElement("div");
+    body.className = "form-body";
+
+    switch (detection.family) {
+      case "multisell":
+        this.renderMultisell(body, detection.root, content);
+        break;
+      case "items":
+        this.renderItems(body, detection.root, content);
+        break;
+      case "npcs":
+        this.renderNpcs(body, detection.root, content);
+        break;
+      default:
+        this.renderDescriptorForm(body, detection.descriptor, detection.root, content);
+        break;
+    }
+
+    shell.append(body);
+    this.container.append(shell);
+  }
+
+  private renderFallback(reason: "malformed" | "unsupported", detail?: string): void {
+    const title =
+      reason === "malformed"
+        ? "Fix XML syntax before using Form mode"
+        : "Structured form is not available for this XML file";
+    const copy =
+      reason === "malformed"
+        ? "The current draft has a syntax error. Form mode will not alter or discard your source text."
+        : "This XML file could not be safely represented as a structured form. You can edit it safely in Code mode.";
+
+    this.container.innerHTML = `
+      <div class="form-fallback">
+        <div class="form-fallback-card">
+          <span class="eyebrow">${reason === "malformed" ? "XML SYNTAX ERROR" : "CODE-ONLY FILE"}</span>
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(copy)}</p>
+          ${detail ? `<pre class="form-error-detail">${escapeHtml(detail)}</pre>` : ""}
+          <p class="form-supported-note">Explicit templates: <code>armorSets.xml</code>, <code>accessLevels.xml</code>, <code>announcements.xml</code>, <code>teleports.xml</code>, <code>instantTeleports.xml</code>, <code>buyLists.xml</code>, <code>bufferSkills.xml</code>, <code>summonItems.xml</code>, <code>multisell/*.xml</code>, <code>items/*.xml</code>, and <code>npcs/*.xml</code>. Regular repeated-record files are also inferred automatically when safe.</p>
+          <button type="button" class="button button-save form-fallback-btn">Switch to Code mode</button>
+        </div>
+      </div>
+    `;
+    this.container
+      .querySelector(".form-fallback-btn")
+      ?.addEventListener("click", () => this.callbacks.onSwitchToCode());
+  }
+
+  private lookupName(kind: ReferenceKind, id: string | undefined): string | null {
+    if (!id || id === "0") return null;
+    const found = this.callbacks.getIndex().definitions[kind].find((entry) => entry.id === id);
+    return found ? found.name : null;
+  }
+
+  private createFieldControl(
+    field: FormFieldDef,
+    currentValue: string,
+    onCommit: (nextValue: string) => void,
+  ): HTMLElement {
+    const row = document.createElement("label");
+    row.className = "form-field";
+
+    const labelRow = document.createElement("span");
+    labelRow.className = "form-field-label";
+    labelRow.textContent = field.label;
+
+    if (field.refKind && currentValue) {
+      const refName = this.lookupName(field.refKind, currentValue);
+      if (refName) {
+        const badge = document.createElement("span");
+        badge.className = "form-ref-badge";
+        badge.textContent = refName;
+        labelRow.append(badge);
+      }
+    } else if (field.unknownSemantics) {
+      const badge = document.createElement("span");
+      badge.className = "form-unknown-badge";
+      badge.textContent = "unverified";
+      badge.title = "Inferred from observed values; attribute semantics are unknown.";
+      labelRow.append(badge);
+    }
+    row.append(labelRow);
+
+    if (field.type === "boolean") {
+      row.classList.add("form-field-checkbox");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = currentValue.toLowerCase() === "true";
+      input.addEventListener("change", () => onCommit(input.checked ? "true" : "false"));
+      row.append(input);
+      return row;
+    }
+
+    const input = document.createElement("input");
+    input.className = "form-input";
+    input.type = field.type === "number" ? "number" : "text";
+    if (field.type === "number") input.step = "any";
+    input.value = currentValue;
+    if (field.optional) input.placeholder = "(optional)";
+
+    if (field.type === "enum" && field.options?.length) {
+      const listId = `form-list-${++this.activeDatalistCounter}`;
+      input.setAttribute("list", listId);
+      const datalist = document.createElement("datalist");
+      datalist.id = listId;
+      for (const opt of field.options) {
+        const option = document.createElement("option");
+        option.value = opt;
+        datalist.append(option);
+      }
+      row.append(input, datalist);
+    } else {
+      row.append(input);
+    }
+
+    input.addEventListener("change", () => onCommit(input.value));
+    return row;
+  }
+
+  private renderMasterDetail(
+    body: HTMLElement,
+    items: Array<{ title: string; subtitle?: string; rawText: string }>,
+    addLabel: string,
+    onAdd: () => void,
+    renderDetail: (detailPane: HTMLElement, index: number) => void,
+  ): void {
+    const master = document.createElement("div");
+    master.className = "form-master";
+
+    const masterTop = document.createElement("div");
+    masterTop.className = "form-master-top";
+
+    const search = document.createElement("input");
+    search.type = "search";
+    search.className = "form-search";
+    search.placeholder = "Filter records…";
+    search.value = this.recordFilter;
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "button button-quiet form-add-btn";
+    addBtn.textContent = `+ ${addLabel}`;
+    addBtn.addEventListener("click", onAdd);
+
+    masterTop.append(search, addBtn);
+    master.append(masterTop);
+
+    const list = document.createElement("div");
+    list.className = "form-record-list";
+    master.append(list);
+
+    const detail = document.createElement("div");
+    detail.className = "form-detail";
+
+    const renderListAndDetail = () => {
+      const needle = this.recordFilter.trim().toLowerCase();
+      const filtered = items
+        .map((item, idx) => ({ ...item, idx }))
+        .filter(
+          (item) =>
+            !needle ||
+            item.title.toLowerCase().includes(needle) ||
+            (item.subtitle?.toLowerCase().includes(needle) ?? false) ||
+            item.rawText.toLowerCase().includes(needle),
+        );
+
+      if (items.length === 0) {
+        this.selectedRecordIndex = 0;
+      } else if (this.selectedRecordIndex >= items.length) {
+        this.selectedRecordIndex = items.length - 1;
+      }
+
+      list.innerHTML = "";
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="empty-copy">${items.length ? "No matching records." : "No records yet. Click + to add one."}</p>`;
+      } else {
+        for (const item of filtered) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `form-record-row${item.idx === this.selectedRecordIndex ? " active" : ""}`;
+          btn.innerHTML = `
+            <span class="form-record-title">${escapeHtml(item.title)}</span>
+            ${item.subtitle ? `<span class="form-record-sub">${escapeHtml(item.subtitle)}</span>` : ""}
+          `;
+          btn.addEventListener("click", () => {
+            this.selectedRecordIndex = item.idx;
+            renderListAndDetail();
+          });
+          list.append(btn);
+        }
+      }
+
+      detail.innerHTML = "";
+      if (items.length > 0 && this.selectedRecordIndex < items.length) {
+        renderDetail(detail, this.selectedRecordIndex);
+      } else {
+        detail.innerHTML = `<div class="form-empty-detail">Select or add a record to edit its fields.</div>`;
+      }
+    };
+
+    search.addEventListener("input", () => {
+      this.recordFilter = search.value;
+      renderListAndDetail();
+    });
+
+    renderListAndDetail();
+    body.append(master, detail);
+  }
+
+  private describeRecordTitle(
+    record: XmlElement,
+    descriptor: RecordFormDescriptor,
+    idx: number,
+  ): { title: string; subtitle?: string } {
+    const titleField = descriptor.fields.find((f) => f.attr === descriptor.titleAttr);
+    const rawTitle = descriptor.titleAttr ? getAttr(record, descriptor.titleAttr) : undefined;
+    let title = rawTitle || `${descriptor.recordTag} #${idx + 1}`;
+
+    if (rawTitle && titleField?.refKind) {
+      const refName = this.lookupName(titleField.refKind, rawTitle);
+      title = refName ? `${refName} (#${rawTitle})` : `#${rawTitle}`;
+    } else if (descriptor.id === "buyLists" && rawTitle) {
+      title = `Buy List #${rawTitle}`;
+    }
+
+    let subtitle: string | undefined;
+    if (descriptor.collections.length > 0) {
+      const parts = descriptor.collections.map((col) => {
+        const count = findChildElements(record, col.tag).length;
+        return `${count} ${count === 1 ? col.singularLabel : col.label.toLowerCase()}`;
+      });
+      if (descriptor.subtitleAttr) {
+        const subVal = getAttr(record, descriptor.subtitleAttr);
+        const subField = descriptor.fields.find((f) => f.attr === descriptor.subtitleAttr);
+        const subRef = subVal && subField?.refKind ? this.lookupName(subField.refKind, subVal) : null;
+        if (subVal) {
+          parts.unshift(subRef ? `${subRef} (#${subVal})` : `${descriptor.subtitleAttr}: ${subVal}`);
+        }
+      }
+      subtitle = parts.join(" · ");
+    } else if (descriptor.subtitleAttr) {
+      const subVal = getAttr(record, descriptor.subtitleAttr);
+      const subField = descriptor.fields.find((f) => f.attr === descriptor.subtitleAttr);
+      const subRef = subVal && subField?.refKind ? this.lookupName(subField.refKind, subVal) : null;
+      if (subVal) {
+        subtitle = subRef
+          ? `${subRef} (#${subVal})`
+          : `${descriptor.subtitleAttr === "level" ? "Level" : descriptor.subtitleAttr} ${subVal}`;
+      }
+    }
+
+    return { title, subtitle };
+  }
+
+  private renderDescriptorForm(
+    body: HTMLElement,
+    descriptor: RecordFormDescriptor,
+    root: XmlElement,
+    content: string,
+  ): void {
+    const records = findChildElements(root, descriptor.recordTag);
+    const knownRecordAttrs = new Set(descriptor.fields.map((f) => f.attr));
+    const knownChildTags = new Set(descriptor.collections.map((c) => c.tag));
+
+    const items = records.map((el, idx) => {
+      const { title, subtitle } = this.describeRecordTitle(el, descriptor, idx);
+      const attrText = el.attrs.map((a) => a.value).join(" ");
+      const childText = findChildElements(el)
+        .flatMap((c) => c.attrs.map((a) => a.value))
+        .join(" ");
+      return {
+        title,
+        subtitle,
+        rawText: `${title} ${subtitle ?? ""} ${attrText} ${childText}`,
+      };
+    });
+
+    this.renderMasterDetail(
+      body,
+      items,
+      descriptor.addLabel,
+      () => {
+        this.selectedRecordIndex = records.length;
+        this.callbacks.onApplyEdit(addRecordToParent(content, root, descriptor.defaultRecordXml));
+      },
+      (detail, idx) => {
+        const record = records[idx]!;
+        const titleBar = document.createElement("div");
+        titleBar.className = "form-detail-header";
+        titleBar.innerHTML = `<h3>${escapeHtml(items[idx]!.title)}</h3>`;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "button form-danger-btn";
+        removeBtn.textContent = "Remove record";
+        removeBtn.addEventListener("click", () => {
+          this.selectedRecordIndex = Math.max(0, idx - 1);
+          this.callbacks.onApplyEdit(removeRecord(content, record));
+        });
+        titleBar.append(removeBtn);
+        detail.append(titleBar);
+
+        if (descriptor.fields.length > 0) {
+          const grid = document.createElement("div");
+          grid.className = "form-grid";
+          for (const field of descriptor.fields) {
+            grid.append(
+              this.createFieldControl(field, getAttr(record, field.attr) ?? "", (val) => {
+                this.callbacks.onApplyEdit(
+                  updateRecordAttribute(content, record, field.attr, val, field.optional),
+                );
+              }),
+            );
+          }
+          detail.append(grid);
+        }
+
+        const unknownRecordAttrs = getUnknownAttributes(record, knownRecordAttrs);
+        if (unknownRecordAttrs.length > 0) {
+          this.renderPreservedAttrsNotice(detail, unknownRecordAttrs);
+        }
+
+        for (const col of descriptor.collections) {
+          const children = findChildElements(record, col.tag);
+          const knownColAttrs = new Set(col.fields.map((f) => f.attr));
+          const colKey = `${descriptor.id}:${col.tag}`;
+
+          const detailsEl = document.createElement("details");
+          detailsEl.className = "form-collapsible";
+          detailsEl.open = !this.collapsedCollections.has(colKey);
+          detailsEl.addEventListener("toggle", () => {
+            if (detailsEl.open) {
+              this.collapsedCollections.delete(colKey);
+            } else {
+              this.collapsedCollections.add(colKey);
+            }
+          });
+
+          const summary = document.createElement("summary");
+          summary.className = "form-collapsible-summary";
+          const summaryTitle = document.createElement("span");
+          summaryTitle.className = "form-collapsible-title";
+          summaryTitle.textContent = `${col.label} (${children.length})`;
+
+          const addChildBtn = document.createElement("button");
+          addChildBtn.type = "button";
+          addChildBtn.className = "button button-quiet";
+          addChildBtn.textContent = `+ Add ${col.singularLabel}`;
+          addChildBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.collapsedCollections.delete(colKey);
+            this.callbacks.onApplyEdit(addRecordToParent(content, record, col.defaultXml));
+          });
+
+          summary.append(summaryTitle, addChildBtn);
+          detailsEl.append(summary);
+
+          const colBody = document.createElement("div");
+          colBody.className = "form-collapsible-body";
+
+          if (children.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty-copy";
+            empty.textContent = `No ${col.label.toLowerCase()} defined.`;
+            colBody.append(empty);
+          } else {
+            for (let cIdx = 0; cIdx < children.length; cIdx++) {
+              const child = children[cIdx]!;
+              const card = document.createElement("div");
+              card.className = "form-subcard";
+
+              const titleField = col.fields.find((f) => f.attr === col.titleAttr);
+              const rawChildTitle = col.titleAttr ? getAttr(child, col.titleAttr) : undefined;
+              let childTitle = rawChildTitle || `${col.singularLabel} #${cIdx + 1}`;
+              if (rawChildTitle && titleField?.refKind) {
+                const refName = this.lookupName(titleField.refKind, rawChildTitle);
+                childTitle = refName ? `${refName} (#${rawChildTitle})` : `#${rawChildTitle}`;
+              }
+
+              const cardTop = document.createElement("div");
+              cardTop.className = "form-subcard-top";
+              cardTop.innerHTML = `<strong>${escapeHtml(childTitle)}</strong>`;
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "button form-danger-btn small";
+              delBtn.textContent = "Remove";
+              delBtn.addEventListener("click", () => {
+                this.callbacks.onApplyEdit(removeRecord(content, child));
+              });
+              cardTop.append(delBtn);
+              card.append(cardTop);
+
+              const childGrid = document.createElement("div");
+              childGrid.className = "form-grid";
+              for (const field of col.fields) {
+                childGrid.append(
+                  this.createFieldControl(field, getAttr(child, field.attr) ?? "", (val) => {
+                    this.callbacks.onApplyEdit(
+                      updateRecordAttribute(content, child, field.attr, val, field.optional),
+                    );
+                  }),
+                );
+              }
+              card.append(childGrid);
+
+              const unknownChildAttrs = getUnknownAttributes(child, knownColAttrs);
+              if (unknownChildAttrs.length > 0) {
+                this.renderPreservedAttrsNotice(card, unknownChildAttrs);
+              }
+              colBody.append(card);
+            }
+          }
+
+          detailsEl.append(colBody);
+          detail.append(detailsEl);
+        }
+
+        this.renderUnknownNotice(detail, getUnknownChildTags(record, knownChildTags));
+      },
+    );
+  }
+
+  private renderMultisell(body: HTMLElement, root: XmlElement, content: string): void {
+    const itemNames = new Map(
+      this.callbacks.getIndex().definitions.items.map((entry) => [entry.id, entry.name]),
+    );
+    const tradeItems = findChildElements(root, "item");
+    const items = tradeItems.map((entry, idx) => ({
+      title: getMultisellSummary(entry, itemNames),
+      subtitle: `Entry #${idx + 1}`,
+      rawText: findChildElements(entry)
+        .map((c) => getAttr(c, "id") ?? "")
+        .join(" "),
+    }));
+
+    this.renderMasterDetail(
+      body,
+      items,
+      "Add Trade Entry",
+      () => {
+        this.selectedRecordIndex = tradeItems.length;
+        this.callbacks.onApplyEdit(
+          addRecordToParent(
+            content,
+            root,
+            `<item>\n\t<ingredient id="57" count="1000"/>\n\t<production id="1" count="1"/>\n</item>`,
+          ),
+        );
+      },
+      (detail, idx) => {
+        const entry = tradeItems[idx]!;
+        const npcsEl = findChildElements(root, "npcs")[0] ?? null;
+        const npcNodes = npcsEl ? findChildElements(npcsEl, "npc") : [];
+
+        const titleBar = document.createElement("div");
+        titleBar.className = "form-detail-header";
+        titleBar.innerHTML = `<h3>${escapeHtml(items[idx]!.title)}</h3>`;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "button form-danger-btn";
+        removeBtn.textContent = "Remove entry";
+        removeBtn.addEventListener("click", () => {
+          this.selectedRecordIndex = Math.max(0, idx - 1);
+          this.callbacks.onApplyEdit(removeRecord(content, entry));
+        });
+        titleBar.append(removeBtn);
+        detail.append(titleBar);
+
+        this.renderKeyValuePairSection(
+          detail,
+          "Ingredients",
+          findChildElements(entry, "ingredient"),
+          "id",
+          "count",
+          "Item ID",
+          "Count",
+          "items",
+          () => {
+            this.callbacks.onApplyEdit(
+              addRecordToParent(content, entry, `<ingredient id="57" count="1"/>`),
+            );
+          },
+          (el, attr, val) => {
+            this.callbacks.onApplyEdit(updateRecordAttribute(content, el, attr, val));
+          },
+          (el) => {
+            this.callbacks.onApplyEdit(removeRecord(content, el));
+          },
+        );
+
+        this.renderKeyValuePairSection(
+          detail,
+          "Production",
+          findChildElements(entry, "production"),
+          "id",
+          "count",
+          "Item ID",
+          "Count",
+          "items",
+          () => {
+            this.callbacks.onApplyEdit(
+              addRecordToParent(content, entry, `<production id="1" count="1"/>`),
+            );
+          },
+          (el, attr, val) => {
+            this.callbacks.onApplyEdit(updateRecordAttribute(content, el, attr, val));
+          },
+          (el) => {
+            this.callbacks.onApplyEdit(removeRecord(content, el));
+          },
+        );
+
+        // Allowed NPCs at shop level
+        const npcSection = document.createElement("div");
+        npcSection.className = "form-subcard";
+        npcSection.innerHTML = `<div class="form-section-header"><h4>Shop NPCs (${npcNodes.length})</h4></div>`;
+        const npcWrap = document.createElement("div");
+        npcWrap.className = "form-chip-list";
+        for (const npcNode of npcNodes) {
+          const npcId = getElementText(npcNode).trim();
+          const npcName = this.lookupName("npcs", npcId);
+          const chip = document.createElement("span");
+          chip.className = "form-chip";
+          chip.innerHTML = `<span>${escapeHtml(npcId)}${npcName ? ` · ${escapeHtml(npcName)}` : ""}</span>`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "form-chip-del";
+          del.textContent = "×";
+          del.title = "Remove NPC";
+          del.addEventListener("click", () => {
+            this.callbacks.onApplyEdit(removeRecord(content, npcNode));
+          });
+          chip.append(del);
+          npcWrap.append(chip);
+        }
+        npcSection.append(npcWrap);
+
+        const addNpcRow = document.createElement("div");
+        addNpcRow.className = "form-inline-add";
+        const npcInput = document.createElement("input");
+        npcInput.type = "number";
+        npcInput.className = "form-input";
+        npcInput.placeholder = "NPC ID (e.g. 30006)";
+        const addNpcBtn = document.createElement("button");
+        addNpcBtn.type = "button";
+        addNpcBtn.className = "button button-quiet";
+        addNpcBtn.textContent = "+ Add NPC";
+        addNpcBtn.addEventListener("click", () => {
+          if (!npcInput.value.trim()) return;
+          this.callbacks.onApplyEdit(addMultisellNpc(content, root, npcInput.value.trim()));
+        });
+        addNpcRow.append(npcInput, addNpcBtn);
+        npcSection.append(addNpcRow);
+        detail.append(npcSection);
+      },
+    );
+  }
+
+  private renderItems(body: HTMLElement, root: XmlElement, content: string): void {
+    const itemEls = findChildElements(root, "item");
+    const items = itemEls.map((el) => ({
+      title: getAttr(el, "name") || `Item #${getAttr(el, "id") ?? "?"}`,
+      subtitle: `#${getAttr(el, "id") ?? "?"} · ${getAttr(el, "type") ?? "Item"}`,
+      rawText: `${getAttr(el, "id") ?? ""} ${getAttr(el, "name") ?? ""} ${getAttr(el, "type") ?? ""}`,
+    }));
+
+    this.renderMasterDetail(
+      body,
+      items,
+      "Add Item",
+      () => {
+        this.selectedRecordIndex = itemEls.length;
+        this.callbacks.onApplyEdit(
+          addRecordToParent(
+            content,
+            root,
+            `<item id="99999" type="EtcItem" name="New Item">\n\t<set name="weight" val="100" />\n</item>`,
+          ),
+        );
+      },
+      (detail, idx) => {
+        const itemEl = itemEls[idx]!;
+        const titleBar = document.createElement("div");
+        titleBar.className = "form-detail-header";
+        titleBar.innerHTML = `<h3>${escapeHtml(items[idx]!.title)}</h3>`;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "button form-danger-btn";
+        removeBtn.textContent = "Remove item";
+        removeBtn.addEventListener("click", () => {
+          this.selectedRecordIndex = Math.max(0, idx - 1);
+          this.callbacks.onApplyEdit(removeRecord(content, itemEl));
+        });
+        titleBar.append(removeBtn);
+        detail.append(titleBar);
+
+        const coreGrid = document.createElement("div");
+        coreGrid.className = "form-grid";
+        for (const field of ITEM_CORE_FIELDS) {
+          coreGrid.append(
+            this.createFieldControl(field, getAttr(itemEl, field.attr) ?? "", (val) => {
+              this.callbacks.onApplyEdit(updateRecordAttribute(content, itemEl, field.attr, val));
+            }),
+          );
+        }
+        detail.append(coreGrid);
+
+        this.renderKeyValuePairSection(
+          detail,
+          "Properties (<set name val>)",
+          getSetEntries(itemEl),
+          "name",
+          "val",
+          "Property",
+          "Value",
+          undefined,
+          () => {
+            this.callbacks.onApplyEdit(
+              addRecordToParent(content, itemEl, `<set name="new_property" val="0" />`),
+            );
+          },
+          (el, attr, val) => {
+            this.callbacks.onApplyEdit(updateRecordAttribute(content, el, attr, val));
+          },
+          (el) => {
+            this.callbacks.onApplyEdit(removeRecord(content, el));
+          },
+        );
+
+        const { stats } = getForStatEntries(itemEl);
+        this.renderKeyValuePairSection(
+          detail,
+          "Stats (<for><set stat val>)",
+          stats,
+          "stat",
+          "val",
+          "Stat",
+          "Value",
+          undefined,
+          () => {
+            this.callbacks.onApplyEdit(addItemStat(content, itemEl, "pAtk", "0"));
+          },
+          (el, attr, val) => {
+            this.callbacks.onApplyEdit(updateRecordAttribute(content, el, attr, val));
+          },
+          (el) => {
+            this.callbacks.onApplyEdit(removeRecord(content, el));
+          },
+        );
+
+        this.renderUnknownNotice(detail, getUnknownChildTags(itemEl, new Set(["set", "for"])));
+      },
+    );
+  }
+
+  private renderNpcs(body: HTMLElement, root: XmlElement, content: string): void {
+    const npcEls = findChildElements(root, "npc");
+    const items = npcEls.map((el) => ({
+      title: getAttr(el, "name") || `NPC #${getAttr(el, "id") ?? "?"}`,
+      subtitle: `#${getAttr(el, "id") ?? "?"}${getAttr(el, "title") ? ` · ${getAttr(el, "title")}` : ""}`,
+      rawText: `${getAttr(el, "id") ?? ""} ${getAttr(el, "name") ?? ""} ${getAttr(el, "title") ?? ""}`,
+    }));
+
+    this.renderMasterDetail(
+      body,
+      items,
+      "Add NPC",
+      () => {
+        this.selectedRecordIndex = npcEls.length;
+        this.callbacks.onApplyEdit(
+          addRecordToParent(
+            content,
+            root,
+            `<npc id="99999" name="New NPC" title="">\n\t<set name="level" val="1"/>\n\t<ai type="DEFAULT" ssCount="0" ssRate="0" spsCount="0" spsRate="0" aggro="0" canMove="true" seedable="false"/>\n</npc>`,
+          ),
+        );
+      },
+      (detail, idx) => {
+        const npcEl = npcEls[idx]!;
+        const titleBar = document.createElement("div");
+        titleBar.className = "form-detail-header";
+        titleBar.innerHTML = `<h3>${escapeHtml(items[idx]!.title)}</h3>`;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "button form-danger-btn";
+        removeBtn.textContent = "Remove NPC";
+        removeBtn.addEventListener("click", () => {
+          this.selectedRecordIndex = Math.max(0, idx - 1);
+          this.callbacks.onApplyEdit(removeRecord(content, npcEl));
+        });
+        titleBar.append(removeBtn);
+        detail.append(titleBar);
+
+        const coreGrid = document.createElement("div");
+        coreGrid.className = "form-grid";
+        for (const field of NPC_CORE_FIELDS) {
+          coreGrid.append(
+            this.createFieldControl(field, getAttr(npcEl, field.attr) ?? "", (val) => {
+              this.callbacks.onApplyEdit(
+                updateRecordAttribute(content, npcEl, field.attr, val, field.optional),
+              );
+            }),
+          );
+        }
+        detail.append(coreGrid);
+
+        const aiEl = findChildElements(npcEl, "ai")[0];
+        if (aiEl) {
+          const aiSection = document.createElement("div");
+          aiSection.className = "form-subcard";
+          aiSection.innerHTML = `<div class="form-section-header"><h4>AI Settings</h4></div>`;
+          const aiGrid = document.createElement("div");
+          aiGrid.className = "form-grid";
+          for (const field of NPC_AI_FIELDS) {
+            aiGrid.append(
+              this.createFieldControl(field, getAttr(aiEl, field.attr) ?? "", (val) => {
+                this.callbacks.onApplyEdit(updateRecordAttribute(content, aiEl, field.attr, val));
+              }),
+            );
+          }
+          aiSection.append(aiGrid);
+          detail.append(aiSection);
+        }
+
+        const skillsEl = findChildElements(npcEl, "skills")[0];
+        const skillNodes = skillsEl ? findChildElements(skillsEl, "skill") : [];
+        this.renderKeyValuePairSection(
+          detail,
+          "Skills",
+          skillNodes,
+          "id",
+          "level",
+          "Skill ID",
+          "Level",
+          "skills",
+          () => {
+            this.callbacks.onApplyEdit(addNpcSkill(content, npcEl, "4121", "1"));
+          },
+          (el, attr, val) => {
+            this.callbacks.onApplyEdit(updateRecordAttribute(content, el, attr, val));
+          },
+          (el) => {
+            this.callbacks.onApplyEdit(removeRecord(content, el));
+          },
+        );
+
+        this.renderKeyValuePairSection(
+          detail,
+          "Properties (<set name val>)",
+          getSetEntries(npcEl),
+          "name",
+          "val",
+          "Property",
+          "Value",
+          undefined,
+          () => {
+            this.callbacks.onApplyEdit(
+              addRecordToParent(content, npcEl, `<set name="level" val="1"/>`),
+            );
+          },
+          (el, attr, val) => {
+            this.callbacks.onApplyEdit(updateRecordAttribute(content, el, attr, val));
+          },
+          (el) => {
+            this.callbacks.onApplyEdit(removeRecord(content, el));
+          },
+        );
+
+        this.renderUnknownNotice(
+          detail,
+          getUnknownChildTags(npcEl, new Set(["set", "ai", "skills"])),
+        );
+      },
+    );
+  }
+
+  private renderKeyValuePairSection(
+    detail: HTMLElement,
+    title: string,
+    elements: XmlElement[],
+    keyAttr: string,
+    valAttr: string,
+    keyLabel: string,
+    valLabel: string,
+    keyRefKind: ReferenceKind | undefined,
+    onAdd: () => void,
+    onChange: (el: XmlElement, attr: string, val: string) => void,
+    onRemove: (el: XmlElement) => void,
+  ): void {
+    const section = document.createElement("div");
+    section.className = "form-subcard";
+
+    const header = document.createElement("div");
+    header.className = "form-section-header";
+    header.innerHTML = `<h4>${escapeHtml(title)} (${elements.length})</h4>`;
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "button button-quiet";
+    addBtn.textContent = "+ Add";
+    addBtn.addEventListener("click", onAdd);
+    header.append(addBtn);
+    section.append(header);
+
+    if (elements.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-copy";
+      empty.textContent = "None defined.";
+      section.append(empty);
+    } else {
+      const rows = document.createElement("div");
+      rows.className = "form-kv-list";
+      for (const el of elements) {
+        const keyVal = getAttr(el, keyAttr) ?? "";
+        const valVal = getAttr(el, valAttr) ?? "";
+        const refName = keyRefKind ? this.lookupName(keyRefKind, keyVal) : null;
+
+        const row = document.createElement("div");
+        row.className = "form-kv-row";
+
+        const keyInput = document.createElement("input");
+        keyInput.className = "form-input";
+        keyInput.type = "text";
+        keyInput.value = keyVal;
+        keyInput.placeholder = keyLabel;
+        keyInput.title = refName ? `${keyLabel}: ${refName}` : keyLabel;
+        keyInput.addEventListener("change", () => onChange(el, keyAttr, keyInput.value));
+
+        const valInput = document.createElement("input");
+        valInput.className = "form-input";
+        valInput.type = "text";
+        valInput.value = valVal;
+        valInput.placeholder = valLabel;
+        valInput.addEventListener("change", () => onChange(el, valAttr, valInput.value));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "button form-danger-btn small";
+        delBtn.textContent = "×";
+        delBtn.title = "Remove";
+        delBtn.addEventListener("click", () => onRemove(el));
+
+        row.append(keyInput, valInput, delBtn);
+        if (refName) {
+          const hint = document.createElement("span");
+          hint.className = "form-kv-hint";
+          hint.textContent = refName;
+          row.append(hint);
+        }
+        rows.append(row);
+      }
+      section.append(rows);
+    }
+
+    detail.append(section);
+  }
+
+  private renderUnknownNotice(detail: HTMLElement, unknownTags: string[]): void {
+    if (!unknownTags.length) return;
+    const notice = document.createElement("div");
+    notice.className = "form-preserved-notice";
+    notice.innerHTML = `
+      <strong>Preserved XML sections:</strong>
+      <span>${unknownTags.map((t) => `<code>&lt;${escapeHtml(t)}&gt;</code>`).join(", ")} — retained unchanged; edit in Code mode if needed.</span>
+    `;
+    detail.append(notice);
+  }
+
+  private renderPreservedAttrsNotice(detail: HTMLElement, unknownAttrs: string[]): void {
+    if (!unknownAttrs.length) return;
+    const notice = document.createElement("div");
+    notice.className = "form-preserved-notice";
+    notice.innerHTML = `
+      <strong>Preserved attributes:</strong>
+      <span>${unknownAttrs.map((a) => `<code>${escapeHtml(a)}</code>`).join(", ")} — retained unchanged; edit in Code mode if needed.</span>
+    `;
+    detail.append(notice);
+  }
+}
+
+export { escapeXmlAttr };
