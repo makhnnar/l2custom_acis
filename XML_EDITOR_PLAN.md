@@ -284,3 +284,203 @@ The following files illustrate distinct unsupported shapes:
    generic forms where inference confidence is adequate.
 5. Review the remaining XML inventory and retain Code-only fallback for
    irregular or semantically encoded data until a safe descriptor exists.
+
+## Follow-up — Add structured forms for `skills/*.xml`
+
+### Current behavior and root cause
+
+The skills files are currently Code-only in Form mode, despite being present
+in the editor's file tree and reference index:
+
+- `detectFormFamily` has path-specific handling for `multisell/`, `items/`, and
+  `npcs/`, but none for `skills/`.
+- Generic inference sees the repeated `<skill>` children under `<list>`, then
+  rejects them because skills contain nested structures such as `<for>`,
+  effects, and conditions. This is the safe fallback, not a failure to parse
+  XML.
+- The generic record form only edits record attributes and shallow child
+  elements with attributes. It cannot represent `<set name val>`, element text
+  arrays in `<table>`, nested effect/condition trees, or the skill-specific
+  enchantment structure.
+- `FormViewController` has dedicated renderers for items, NPCs, and
+  multisell, but no skills renderer. The existing XML CST and span-editing
+  helpers are a useful base: they expose element/attribute/text spans and
+  allow edits without serializing the whole document.
+
+### Skill structure mapped from repository data
+
+The checked-in `src/main/resources/data/xml/skills/` corpus has 40 files and
+2,729 `<skill>` records. Each file uses a `<list>` root, with `<skill>` records
+as its repeated direct children. The following describes observed data, not a
+closed schema; unknown attributes and elements must remain preservable.
+
+- **Skill identity and header:** `id`, `levels`, and `name` are on `<skill>`.
+  `enchantLevels1` and `enchantLevels2` are optional skill attributes.
+- **Properties:** direct `<set name="…" val="…"/>` children hold skill
+  properties. There can be many per skill, and the same property name is
+  repeated in a small number of existing skills, so the form must retain
+  order and allow repeated names rather than treating properties as a map.
+  Values are not all numeric scalars: expressions such as `#power` must remain
+  text, and whitespace-separated values (for example `negateStats`) represent
+  arrays. Other existing values use their own syntax, such as comma-separated
+  weapon names; do not reinterpret those as whitespace arrays.
+- **Tables:** optional direct `<table name="…"> … </table>` children contain
+  whitespace-separated text values, often referenced from properties using
+  `#name`. Preserve their text and association by table name. A table is not a
+  `<set>` property.
+- **Effects and operations:** an optional direct `<for>` is a container for
+  ordered effect/operation nodes. Observed direct children include `<effect>`,
+  `<mul>`, `<add>`, `<addMul>`, `<sub>`, `<subDiv>`, `<basemul>`, and
+  occasional conditions or sets. Effect nodes can themselves contain
+  operations and further nested entities such as `<using>`.
+- **Conditions and other sections:** direct `<cond>` sections occur, and
+  conditions also appear nested in effect trees. The observed vocabulary
+  includes `<and>`, `<or>`, `<not>`, `<player>`, `<target>`, and `<game>`.
+  Preserve any additional condition or nested tag even when the form does not
+  yet provide specialized controls for it.
+- **Enchantments:** the only observed property-entry tag names are
+  `<enchant1>` and `<enchant2>`. They are optional slots, but each slot may
+  contain multiple entries: checked-in skills have up to seven `<enchant1>`
+  and eight `<enchant2>` elements. Each entry has `name` and `val` attributes.
+  Do not model this as one node per slot or allow arbitrary enchant slot
+  names. `<enchant1for>` and `<enchant2for>` are distinct optional effect
+  containers and must not be confused with the `<enchant1>`/`<enchant2>`
+  property entries.
+
+### Implementation plan
+
+#### 1. Add explicit skills-family detection and a form view
+
+1. Extend the form-family/detection types with a `skills` family and detect
+   files under `skills/` only when the parsed document has a `<list>` root and
+   direct `<skill>` records. Use both the path and basic shape as validation;
+   do not route an unrelated `<list>` file to the skills renderer based only
+   on its filename.
+2. Add a dedicated skills branch to `FormViewController`, rather than trying
+   to encode the nested schema as a generic `RecordFormDescriptor`.
+3. Build a searchable master/detail view from each skill's `id`, `name`, and
+   `levels`. Keep filtering and record selection behavior consistent with the
+   other form families, and avoid rendering the full nested form for every
+   record at once.
+4. Keep Code mode available for every file. For malformed XML, retain the
+   existing explained fallback and never change the source when entering Form
+   mode.
+
+#### 2. Implement lossless scalar and collection editing
+
+1. Add focused helpers for reading and editing `<skill>` attributes and
+   direct `<set>` entries using CST spans. Provide add, edit, remove, and
+   reorder-safe operations while preserving repeated names and XML order.
+2. Render set entries as an ordered property list with editable `name` and
+   `val` fields. Keep values as strings by default so symbolic values,
+   expressions, booleans, numbers, and comma-delimited values are not coerced
+   or rewritten.
+3. For explicitly recognized whitespace-array values, provide an array-aware
+   control that exposes tokens while preserving the original value until the
+   user changes it. On change, serialize as whitespace-separated tokens.
+   Unknown or ambiguous values stay editable as raw text.
+4. Add table support separately from sets. Provide an editable name and
+   whitespace-tokenized text value, preserve the original text until changed,
+   and allow add/remove without normalizing unrelated table content.
+5. Use the existing source-span editing approach for all changes. Reparse
+   after each committed edit so later controls never reuse stale source offsets.
+   Never parse and serialize the complete document through a normalizing XML
+   serializer.
+
+#### 3. Add a bounded tree editor for effect and condition sections
+
+1. Present `<for>`, `<enchant1for>`, and `<enchant2for>` as distinct,
+   collapsible sections. Present direct `<cond>` separately from conditions
+   nested inside an effect.
+2. Render nested XML nodes recursively as ordered tree entries. Initially
+   provide generic attribute editing and child add/edit/remove only for
+   recognized node forms; retain unrecognized nodes visibly as preserved
+   content rather than dropping them.
+3. Represent element families and their known attributes in explicit
+   definitions for common operations (`effect`, `add`, `mul`, `addMul`,
+   `sub`, `subDiv`, `basemul`, `using`) and condition nodes. Keep attribute
+   values as strings unless the field has an established, safe type.
+4. Restrict creation menus to known tags and valid parent contexts. Do not
+   invent children, defaults, or domain enums when their semantics are not
+   known. Always provide a Code-mode route for advanced or unsupported data.
+5. Make preserved/unsupported content visible and explicit so users can
+   distinguish “not edited by this form” from “not present in the XML.”
+
+#### 4. Support enchantment slots as fixed groups
+
+1. Show the optional slot groups in fixed order: **Enchant 1**, then
+   **Enchant 2**. A missing group has no fabricated entry; users can add
+   entries only to these two groups.
+2. Within each group, display the existing entries in document order with
+   editable `name` and `val` attributes and add/remove actions. Do not impose
+   a single-entry limit; preserve the observed multiple entries per slot.
+3. Edit `enchantLevels1` and `enchantLevels2` independently as optional
+   `<skill>` attributes. Keep `<enchant1for>` and `<enchant2for>` in the
+   separate nested-section editor.
+
+#### 5. Preserve source, document state, and saving behavior
+
+1. Apply form edits to the existing `DocumentDraft` through
+   `onApplyEdit`. Do not introduce a skills-only draft, save endpoint, or
+   alternate conflict policy.
+2. Switching between Code and Form must preserve the same unsaved source,
+   dirty indicator, save enablement, file selection, reload behavior, and
+   external-change hash protection.
+3. Preserve comments, processing instructions, element order, quote style,
+   whitespace, and all untouched attributes/elements. Only the edited source
+   span may change, apart from deliberate insertion/removal of the selected
+   node.
+4. If any operation cannot safely represent the selected content, refuse that
+   operation with a visible explanation; do not silently omit or rewrite that
+   content.
+
+#### 6. Add focused tests and update editor documentation
+
+1. Add skill fixtures covering: a simple skill with sets; symbolic values;
+   a whitespace-array set value; repeated property names; one table; a nested
+   `<for>` effect with multipliers and conditions; both enchant slots with
+   multiple entries; `enchant1for`/`enchant2for`; comments; and unknown nested
+   content.
+2. Test detection for a valid `skills/` path, a misleading path with a
+   non-skill shape, malformed XML, and an empty/minimal `<list>`.
+3. Test each add/edit/remove operation and assert that unrelated source
+   (including comments, sibling skills, ordering, and formatting) remains
+   byte-for-byte unchanged. Include a round trip through `DocumentDraft` to
+   prove Form and Code use the same draft.
+4. Add a browser smoke check using a real skills file: open a skill, edit a
+   set value and a nested effect attribute, change an enchant entry, switch to
+   Code and back, then save. Also verify a file with unfamiliar nested tags
+   displays preserved content and does not lose it.
+5. Update `xml-editor/README.md` with skills support, what is editable versus
+   preserved, and the add-family guidance. Document any remaining Code-only
+   skill structures explicitly.
+
+### Acceptance criteria
+
+- A valid file under `skills/` opens as a searchable skill form instead of
+  generic Code-only fallback.
+- A user can edit core skill attributes, ordered `<set>` properties (including
+  whitespace-array values), table values, nested effect/condition attributes,
+  and entries in the fixed optional Enchant 1 / Enchant 2 groups.
+- Multiple `<enchant1>` or `<enchant2>` entries are retained and editable;
+  no third enchant group can be created. `<enchant1for>` and `<enchant2for>`
+  remain separate from those property groups.
+- Unknown tags, attributes, comments, sibling order, and untouched formatting
+  survive form edits; unsupported content is clearly identified.
+- Form edits appear immediately in Code mode and use the existing save,
+  dirty-state, and external-change safeguards.
+- Malformed or unsupported content never appears to be successfully edited
+  when the form cannot represent it safely.
+
+### Recommended implementation order
+
+1. Land detection and focused CST/source-preservation tests.
+2. Implement skill selection, core attributes, and ordered `<set>` editing;
+   validate on multiple real skill files.
+3. Add tables and whitespace-array controls with round-trip tests.
+4. Add the nested effect/condition tree, beginning with common `<for>`
+   structures and retaining unsupported nodes.
+5. Add fixed Enchant 1 / Enchant 2 property groups and separate enchant effect
+   sections.
+6. Run browser smoke checks, update documentation, and review the full diff
+   for source preservation and unrelated changes.
