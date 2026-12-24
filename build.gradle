@@ -85,6 +85,7 @@ def filesDirectories() {
 }
 
 tasks.register('copyDocsFiles') {
+    dependsOn tasks.named('jar')
     doFirst {
         filesDirectories()
     }

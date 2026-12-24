@@ -70,6 +70,22 @@ Run the complete stack with:
 docker compose up --build -d
 ```
 
+If `gameserver-registration` reports that `GameServerProvisioner` cannot be
+found, rebuild the project image without cache and recreate the services:
+
+```sh
+docker compose build --no-cache loginserver gameserver gameserver-registration
+docker compose up -d --force-recreate
+```
+
+The Gradle build packages `l2jserver.jar` into the login and game `libs`
+directories. The registration command loads the provisioner from the login
+`libs` directory. To inspect a registration failure, run:
+
+```sh
+docker compose logs gameserver-registration
+```
+
 Compose waits for MariaDB, initializes the L2 schema if it is empty, and
 registers or recovers the GameServer identity before starting loginserver and
 gameserver. The identity is kept in the `game_identity` volume and reused on
