@@ -1,0 +1,255 @@
+<?xml version='1.0' encoding='utf-8'?>
+<list>
+    <item id="9953" type="Weapon" name="Antharas Dual Blade">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DUAL" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='8' order='0x08' stat='rCrit'/>
+            <add val='0' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+        </for>
+    </item>
+
+    <item id="9954" type="Weapon" name="Unknow Antharas Dual Blade">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DUAL" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='8' order='0x08' stat='rCrit'/>
+            <add val='0' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+        </for>
+    </item>
+
+    <item id="9955" type="Weapon" name="Antharas Avenger">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BLUNT" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='4' order='0x08' stat='rCrit'/>
+            <add val='4' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <add val='50' order='0x10' stat='rCrit'/>
+
+        </for>
+    </item>
+
+    <item id="9956" type="Weapon" name="Antharas Buster">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="SWORD" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='4' order='0x08' stat='rCrit'/>
+            <add val='4' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <mul val='1.07' order='0x30' stat='mAtkSpd'/>
+            <mul val='1.05' order='0x30' stat='mAtk'/>
+        </for>
+    </item>
+
+    <item id="9957" type="Weapon" name="Antharas Cutter">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DAGGER" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='8' order='0x08' stat='rCrit'/>
+            <add val='0' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <mul val='1.07' order='0x30' stat='pAtkSpd'/>
+            <add val='88' order='0x10' stat='rCrit'/>
+
+        </for>
+    </item>
+
+    <item id="9958" type="Weapon" name="Anthares Fighter">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DUALFIST" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='4' order='0x08' stat='rCrit'/>
+            <add val='4' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <add val='50' order='0x10' stat='rCrit'/>
+
+        </for>
+    </item>
+
+    <item id="9959" type="Weapon" name="Antharas Shaper">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DAGGER" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='12' order='0x08' stat='rCrit'/>
+            <add val='-3' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <mul val='1.07' order='0x30' stat='pAtkSpd'/>
+        </for>
+    </item>
+
+    <item id="9960" type="Weapon" name="Antharas Slasher">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BIGSWORD" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='8' order='0x08' stat='rCrit'/>
+            <add val='0' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <mul val='1.07' order='0x30' stat='pAtkSpd'/>
+        </for>
+    </item>
+
+    <item id="9961" type="Weapon" name="Antharas Stormer">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="POLE" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="696" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='60' order='0x08' stat='rCrit'/>
+            <set val='66' order='0x08' stat='pAtkRange'/>
+            <add val='-3' order='0x10' stat='accCombat'/>
+            <set val='325' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+        </for>
+    </item>
+
+    <item id="9962" type="Weapon" name="Antharas Thrower">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BOW" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1024" />
+            <set order="0x08" stat="mAtk" val="576" />
+            <set val='12' order='0x08' stat='rCrit'/>
+            <add val='-3' order='0x10' stat='accCombat'/>
+            <set val='283' order='0x08' stat='pAtkSpd'/>
+            <enchant val='0' order='0x0C' stat='pAtk'/>
+            <enchant val='0' order='0x0C' stat='mAtk'/>
+            <add val='88' order='0x10' stat='rCrit'/>
+        </for>
+    </item>
+</list>

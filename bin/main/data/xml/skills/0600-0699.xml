@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="utf-8"?>
+<list>
+    <skill id="600" levels="9" name="Divine Hammer">
+        <table name="#mpConsume"> 59 61 63 65 67 69 71 73 75 </table>
+        <table name="#power"> 70 80 90 100 110 120 130 140 160 </table>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="80"/>
+        <set name="power" val="#power"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="isMagic" val="true"/>
+        <set name="target" val="ONE"/>
+        <set name="weaponsAllowed" val="BIGBLUNT"/>
+        <set name="SSBoost" val="2.0"/>
+        <set name="reuseDelay" val="30000"/>
+        <set name="hitTime" val="780"/>
+        <set name="coolTime" val="217"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="40"/>
+        <set name="effectRange" val="400"/>
+        <set name="baseCritRate" val="15"/>
+        <enchant1 name="power" val="#ench1Power"/>
+        <enchant2 name="mpConsume" val="#ench2MpConsume"/>
+        <set name="element" val="HOLY"/>
+        <!-- charge values -->
+        <!-- Force Focus is the charger -->
+    </skill>
+    <skill id="601" name="Hammer Slash" levels="10">
+        <table name="#mpConsume">40 41 43 43 44 45 47 48 49 51 52</table>
+        <table name="#power"> 35 45 55 65 75 85 95 105 115 125 </table>
+        <!-- create a new dot table that starts at 76 and increases by 10 -->
+        <table name="#dot">76 86 96 106 116 126 136 146 156 166</table>
+        <!-- create a table for each reg hp and cp starting at 0.85 and decreasing by 0.05 each level-->
+        <table name="#regPenalty"> 0.85 0.80 0.75 0.70 0.65 0.60 0.55 0.50 0.45 0.40</table>
+        <set name="weaponsAllowed" val="BIGBLUNT"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="reuseDelay" val="35000"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="AURA"/>
+        <set name="skillRadius" val="350"/>
+        <set name="overHit" val="true"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="hitTime" val="1067"/>
+        <set name="coolTime" val="733"/>
+        <set name="effectRange" val="-1"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="isMagic" val="true"/>
+        <set name="isDebuff" val="true" />
+        <set name="element" val="HOLY"/>
+        <set name="ignoreResists" val="true"/>
+        <for>
+            <effect count="20" name="DamOverTime" val="#dot" time="1">
+                <mul stat="regHp" val="#regPenalty"/>
+                <mul stat="regCp" val="#regPenalty"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="602" levels="9" name="Hit of Hate"><!--id 36-->
+        <table name="#mpConsume">75 77 78 79 80 81 82 83 84</table>
+        <table name="#power"> 60 70 80 90 100 110 120 130 150 </table>
+        <set name="weaponsAllowed" val="BIGBLUNT"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="80"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="AURA"/>
+        <set name="skillRadius" val="350"/>
+        <set name="overHit" val="true"/>
+        <set name="reuseDelay" val="35000"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="hitTime" val="1067"/>
+        <set name="coolTime" val="733"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="effectRange" val="-1"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="isMagic" val="true"/>
+        <set name="element" val="HOLY"/>
+        <for>
+            <effect count="1" name="TargetMe" time="5" val="0"/>
+            <effect self="1" count="1" name="Buff" time="15" val="0">
+                <mul stat="pAtkSpd" val="1.15"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="603" levels="9" name="Thunder Weakness"><!--id 48-->
+        <table name="#mpConsume">100 101 103 105 106 108 109 111 112</table>
+        <table name="#power"> 40 50 60 70 80 90 100 110 120 </table>
+        <set name="weaponsAllowed" val="BIGBLUNT"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="saveVs" val="CON"/>
+        <set name="power" val="#power"/>
+        <set name="magicLvl" val="80"/>
+        <set name="target" val="AURA"/>
+        <set name="skillRadius" val="250"/>
+        <set name="overHit" val="true"/>
+        <set name="SSBoost" val="2.5"/>
+        <set name="reuseDelay" val="35000"/>
+        <set name="hitTime" val="1080"/>
+        <set name="coolTime" val="720"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="isMagic" val="true"/>
+        <set name="isDebuff" val="true" />
+        <set name="element" val="HOLY"/>
+        <set name="ignoreResists" val="true"/>
+        <for>
+            <effect count="1" name="Stun" time="5" val="0" stackOrder="1" stackType="Stun" effectPower="70" effectType="STUN">
+                <mul stat="pDef" val="0.8"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="604" levels="10" name="Glorious Heal"><!--id 45-->
+        <table name="#mpConsume">74 75 77 78 79 80 81 82 83 85</table>
+        <table name="#power">30 40 50 60 70 80 90 100 110 120</table>
+        <table name="#healPower">60 80 100 120 140 160 180 200 220 240</table>
+        <set name="weaponsAllowed" val="BIGBLUNT"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="80"/>
+        <set name="power" val="300"/>
+        <set name="target" val="AURA"/>
+        <set name="skillRadius" val="350"/>
+        <set name="overHit" val="true"/>
+        <set name="reuseDelay" val="50000"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="hitTime" val="1067"/>
+        <set name="coolTime" val="733"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="effectRange" val="-1"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="isMagic" val="true"/>
+        <set name="element" val="HOLY"/>
+        <for>
+            <effect self="1" count="15" name="HealOverTime" time="1" val="#healPower"/>
+        </for>
+    </skill>
+    <!-- not used in the game -->
+    <skill id="605" levels="10" name="Miracle Sacrifice"><!--id 69-->
+        <table name="#hpConsume">1088 1115 1142 1169 1196 1223 1250 1276 1303 1329</table>
+        <table name="#power">2910 2960 3000 3044 3088 3130 3264 3306 3446 3586</table>
+        <table name="#aggro">494 508 521 535 548 562 575 588 602 618</table>
+        <set name="magicLvl" val="80"/>
+        <set name="hpConsume" val="#hpConsume"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="PARTY"/>
+        <set name="reuseDelay" val="180000"/>
+        <set name="hitTime" val="1500"/>
+        <set name="skillType" val="HEAL"/>
+        <set name="isMagic" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="600"/>
+        <set name="effectRange" val="1100"/>
+        <set name="aggroPoints" val="#aggro"/>
+        <enchant1 name="power" val="#ench1Power"/>
+        <enchant2 name="hpConsume" val="#ench2HpConsume"/>
+    </skill>
+    <!-- not used in the game -->
+    <skill id="606" levels="2" name="War Tear">
+        <table name="#pAtk">2.2 3.55</table>
+        <table name="#mpConsume">320 490</table>
+        <table name="#uprate">1 2</table>
+        <table name="#aggro">204 408</table>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="target" val="SELF"/>
+        <set name="reuseDelay" val="1200000"/>
+        <set name="hitTime" val="1500"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="aggroPoints" val="#aggro"/>
+        <set name="nextActionAttack" val="True"/>
+        <for>
+            <effect count="1" name="Buff" val="0" stackOrder="#uprate" stackType="pAtks" time="25">
+                <mul stat="pAtk" val="#pAtk"/>
+                <mul stat="pDef" val="0.6"/>
+            </effect>
+        </for>
+    </skill>
+    <!-- not used in the game -->
+    <skill id="607" levels="3" name="Reflect Hit"><!--id 86-->
+        <table name="#mpConsume_Init">4 5 5</table>
+        <table name="#mpConsume">14 17 19</table>
+        <table name="#power">3 6 9</table>
+        <table name="#aggro">379 438 495</table>
+        <set name="mpInitialConsume" val="#mpConsume_Init"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="SELF"/>
+        <set name="reuseDelay" val="120000"/>
+        <set name="hitTime" val="4000"/>
+        <set name="skillType" val="REFLECT"/>
+        <set name="isMagic" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="aggroPoints" val="#aggro"/>
+        <for>
+            <effect count="1" name="Buff" time="1200" val="0" stackOrder="#power" stackType="DmgShield">
+                <add stat="reflectDam" val="#power"/>
+            </effect>
+        </for>
+    </skill>
+    <!-- not used in the game -->
+    <skill id="608" levels="1" name="Detect Enemy Weakness"><!--id 88-->
+        <set name="mpConsume" val="27"/>
+        <set name="target" val="SELF"/>
+        <set name="reuseDelay" val="10000"/>
+        <set name="hitTime" val="1500"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="aggroPoints" val="549"/>
+        <for>
+            <effect count="1" name="Buff" time="600" val="0" stackOrder="1" stackType="detect_weakness">
+                <mul stat="pAtk-dragons" val="2.4"/>
+                <mul stat="pAtk-monsters" val="2.4"/>
+                <mul stat="pAtk-insects" val="2.4" />
+                <mul stat="pAtk-animals" val="2.4"/>
+            </effect>
+        </for>
+    </skill>
+    <!-- not used in the game -->
+    <skill id="609" levels="2" name="Divine Rage"><!--id 94-->
+        <table name="#swordblunt">1.40 1.55</table>
+        <table name="#twohands">1.60 1.84</table>
+        <table name="#other">1.10 1.25</table>
+        <table name="#accCombat">2 4</table>
+        <table name="#pDef">0.6 0.8</table>
+        <table name="#mpConsume">11 25</table>
+        <table name="#uprate">1 2</table>
+        <table name="#aggro">235 523</table>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="target" val="SELF"/>
+        <set name="reuseDelay" val="500000"/>
+        <set name="hitTime" val="1500"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="aggroPoints" val="#aggro"/>
+        <for>
+            <effect count="1" name="Buff" val="0" stackOrder="#uprate" stackType="pAtks" time="60">
+                <mul stat="pDef" val="#pDef"/>
+                <sub stat="rEvas" val="4"/>
+                <add stat="runSpd" val="80"/>
+                <add stat="accCombat" val="#accCombat">
+                    <and>
+                        <using kind="POLE,BIGSWORD,BIGBLUNT"/>
+                    </and>
+                </add>
+                <mul stat="pAtk" val="#swordblunt">
+                    <and>
+                        <using kind="SWORD,BLUNT"/>
+                    </and>
+                </mul>
+                <mul stat="pAtk" val="#twohands">
+                    <and>
+                        <using kind="POLE,BIGSWORD,BIGBLUNT"/>
+                    </and>
+                </mul>
+                <mul stat="pAtk" val="#other">
+                    <and>
+                        <using kind="DUALFIST,DUAL,FIST,ETC,BOW,DAGGER"/>
+                    </and>
+                </mul>
+            </effect>
+        </for>
+    </skill>
+    <skill id="610" levels="9" name="Holy Flare">
+        <table name="#mpConsume"> 27 33 39 44 47 50 52 54 55 </table>
+        <table name="#magicLvl"> 38 46 54 59 63 67 70 72 74 </table>
+        <table name="#power"> 39.0 47.0 55.0 63.0 71.0 77.0 85.0 87.0 95.0</table>
+        <set name="mpInitialConsume" val="14"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="#magicLvl"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="AURA_UNDEAD"/>
+        <set name="reuseDelay" val="3000"/>
+        <set name="hitTime" val="1500"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="isMagic" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="150"/>
+        <set name="effectRange" val="650"/>
+        <set name="element" val="HOLY"/>
+        <for>
+            <effect self="1" name="Buff" time="5" val="0" stackOrder="0" stackType="ma_down">
+                <mul stat="pvpMagicalDmg" val="0.7"/>
+                <mul stat="pvpPhysDmg" val="0.7" />
+            </effect>
+            <effect name="Debuff" time="5" val="0.8" stackOrder="0" stackType="ma_down">
+                <mul stat="mDef" val="0.85"/>
+                <mul stat="pDef" val="0.85" />
+            </effect>
+        </for>
+    </skill>
+    <skill id="611" levels="10" name="Mass Might of Heaven" enchantLevels1="30" enchantLevels2="30" >
+        <table name="#mpConsume"> 37 40 43 46 49 53 56 59 62 63 </table>
+        <table name="#magicLvl"> 38 42 46 50 54 58 62 66 70 74 </table>
+        <table name="#power"> 39 42 44 47 49 52 55 57 60 63 66 68 71 74 77 79 82 84 87 </table>
+        <set name="mpInitialConsume" val="14"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="#magicLvl"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="AREA_UNDEAD"/> <!-- I need to creeate a target mixed with AREA  and undead -->
+        <set name="element" val="HOLY"/>
+        <set name="reuseDelay" val="8000"/>
+        <set name="hitTime" val="2500"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="isMagic" val="true"/>
+        <set name="isDebuff" val="true" />
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="400"/>
+        <set name="effectRange" val="900"/>
+        <for>
+            <effect name="Debuff" time="10" val="0.4" effectPower="80" effectType="DEBUFF" stackOrder="2" stackType="speed_down_undead" count="10">
+                <mul stat="mDef" val="0.95"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="612" levels="9" name="Divine Blow">
+        <table name="#mpConsume"> 59 61 63 65 67 69 71 73 75 </table>
+        <table name="#power"> 70 80 90 100 110 120 130 140 160 </table>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="80"/>
+        <set name="power" val="#power"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="isMagic" val="true"/>
+        <set name="target" val="ONE"/>
+        <set name="weaponsAllowed" val="DAGGER"/>
+        <set name="SSBoost" val="2.0"/>
+        <set name="reuseDelay" val="30000"/>
+        <set name="hitTime" val="780"/>
+        <set name="coolTime" val="217"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="40"/>
+        <set name="effectRange" val="400"/>
+        <set name="baseCritRate" val="15"/>
+        <enchant1 name="power" val="#ench1Power"/>
+        <enchant2 name="mpConsume" val="#ench2MpConsume"/>
+        <set name="element" val="HOLY"/>
+        <!-- charge values -->
+        <!-- Force Focus is the charger -->
+    </skill>
+    <skill id="613" name="Judgment of Light" levels="10">
+        <table name="#mpConsume">40 41 43 43 44 45 47 48 49 51 52</table>
+        <table name="#power"> 35 45 55 65 75 85 95 105 115 125 </table>
+        <!-- create a new dot table that starts at 76 and increases by 10 -->
+        <table name="#dot">76 86 96 106 116 126 136 146 156 166</table>
+        <!-- create a table for each reg hp and cp starting at 0.85 and decreasing by 0.05 each level-->
+        <table name="#regPenalty"> 0.85 0.82 0.79 0.76 0.73 0.70 0.55 0.50 0.45 0.40</table>
+        <set name="weaponsAllowed" val="DAGGER"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="reuseDelay" val="35000"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="ONE"/>
+        <set name="skillRadius" val="350"/>
+        <set name="overHit" val="true"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="hitTime" val="1067"/>
+        <set name="coolTime" val="733"/>
+        <set name="effectRange" val="-1"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="isMagic" val="true"/>
+        <set name="isDebuff" val="true" />
+        <set name="element" val="HOLY"/>
+        <set name="ignoreResists" val="true"/>
+        <for>
+            <effect count="10" name="DamOverTime" val="#dot" time="1">
+                <mul stat="runSpd" val="#regPenalty"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="614" levels="9" name="Transcendence"><!--id 36-->
+        <table name="#mpConsume">75 77 78 79 80 81 82 83 84</table>
+        <table name="#power"> 60 70 80 90 100 110 120 130 150 </table>
+        <set name="weaponsAllowed" val="DAGGER"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="80"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="ONE"/>
+        <set name="skillRadius" val="350"/>
+        <set name="overHit" val="true"/>
+        <set name="reuseDelay" val="35000"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="hitTime" val="1067"/>
+        <set name="coolTime" val="733"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="effectRange" val="-1"/>
+        <set name="castRange" val="-1"/>
+        <set name="effectRange" val="-1"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="isMagic" val="true"/>
+        <set name="element" val="HOLY"/>
+        <for>
+            <effect count="1" name="TargetMe" time="5" val="0"/>
+            <effect self="1" count="1" name="Buff" time="15" val="0">
+                <mul stat="pAtkSpd" val="1.15"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="615" levels="9" name="Thunder Weakness"><!--id 48-->
+        <table name="#mpConsume">100 101 103 105 106 108 109 111 112</table>
+        <table name="#power"> 40 50 60 70 80 90 100 110 120 </table>
+        <set name="weaponsAllowed" val="DAGGER"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="saveVs" val="CON"/>
+        <set name="power" val="#power"/>
+        <set name="magicLvl" val="80"/>
+        <set name="target" val="ONE"/>
+        <set name="skillRadius" val="250"/>
+        <set name="overHit" val="true"/>
+        <set name="SSBoost" val="2.5"/>
+        <set name="reuseDelay" val="35000"/>
+        <set name="hitTime" val="1080"/>
+        <set name="coolTime" val="720"/>
+        <set name="skillType" val="MDAM"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="ignoreShld" val="true"/>
+        <set name="nextActionAttack" val="true"/>
+        <set name="isMagic" val="true"/>
+        <set name="isDebuff" val="true" />
+        <set name="element" val="HOLY"/>
+        <set name="ignoreResists" val="true"/>
+        <for>
+            <effect count="1" name="Stun" time="5" val="0" stackOrder="1" stackType="Stun" effectPower="70" effectType="STUN">
+                <mul stat="pDef" val="0.8"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="616" levels="7" name="Bless the Blood">
+        <table name="#rate"> 0.1 0.15 0.2 0.25 0.3 0.35 0.4 </table>
+        <table name="#mpInitialConsume"> 40 42 43 45 56 57 58 </table>
+        <table name="#mpConsume"> 7 9 11 11 12 13 14 </table>
+        <table name="#magicLvl">  40 48 56 60 64 68 72 </table>
+        <table name="#aggro"> 582 597 611 624 635 646 655 </table>
+        <table name="#stackOrder"> 1 2 3 4 5 6 7 </table>
+        <set name="mpInitialConsume" val="#mpInitialConsume"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="#magicLvl"/>
+        <set name="target" val="PARTY"/>
+        <set name="skillRadius" val="1000"/>
+        <set name="reuseDelay" val="60000"/>
+        <set name="hitTime" val="7000"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="isMagic" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="aggroPoints" val="#aggro"/>
+        <for>
+            <effect name="TriggerSkillByDamage" count="30" val="#rate" stackType="dark_bless"/>
+        </for>
+    </skill>
+    <!--<skill id="617" levels="4" name="Stigma of Shilen" enchantGroup1="1">
+        <table name="#abnormalLvls"> 1 2 3 4 </table>
+        <table name="#castRange"> 600 700 800 900 </table>
+        <table name="#effectRange"> 1100 1200 1300 1400 </table>
+        <table name="#magicLvl"> 40 52 62 70 </table>
+        <table name="#mpConsume2"> 18 24 29 33 </table>
+        <table name="#traits"> -16 -24 -32 -40 </table>
+        <table name="#ench1AbnormalTimes"> 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 </table>
+        <table name="#enchMagicLvl"> 76 76 76 77 77 77 78 78 78 79 79 79 80 80 80 81 81 81 82 82 82 83 83 83 84 84 84 85 85 85 </table>
+        <set name="abnormalLvl" val="#abnormalLvls" />
+        <set name="abnormalTime" val="30" />
+        <set name="abnormalType" val="STIGMA_OF_SILEN" />
+        <set name="abnormalVisualEffect" val="STIGMA_OF_SILEN" />
+        <set name="castRange" val="#castRange" />
+        <set name="effectPoint" val="-1" />
+        <set name="effectRange" val="#effectRange" />
+        <set name="hitTime" val="1500" />
+        <set name="isDebuff" val="true" />
+        <set name="magicLvl" val="#magicLvl" />
+        <set name="mpConsume2" val="#mpConsume2" />
+        <set name="operateType" val="A2" />
+        <set name="reuseDelay" val="3000" />
+        <set name="rideState" val="NONE" />
+        <set name="targetType" val="ONE" />
+        <enchant1 name="abnormalTime" val="#ench1AbnormalTimes" />
+        <enchant1 name="magicLvl" val="#enchMagicLvl" />
+        <effects>
+
+        </effects>
+    </skill>-->
+</list>

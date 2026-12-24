@@ -1,0 +1,455 @@
+<?xml version='1.0' encoding='utf-8'?>
+<list>
+    <item id="9717" type="Weapon" name="Scarlet Hammer">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BLUNT" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="20" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1870" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1089" />
+            <set order="0x08" stat="mAtk" val="352" />
+            <set order="0x08" stat="rCrit" val="8" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9718" type="Weapon" name="Scarlet Magic Sword">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="SWORD" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1600" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="500" />
+            <set order="0x08" stat="mAtk" val="1112" />
+            <set order="0x08" stat="rCrit" val="4" />
+            <add order="0x10" stat="accCombat" val="4.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9719" type="Weapon" name="Scarlet Blade">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="SWORD" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1600" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1089" />
+            <set order="0x08" stat="mAtk" val="552" />
+            <set order="0x08" stat="rCrit" val="8" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9720" type="Weapon" name="Scarlet Fists">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DUALFIST" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1600" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1089" />
+            <set order="0x08" stat="mAtk" val="652" />
+            <set order="0x08" stat="rCrit" val="4" />
+            <add order="0x10" stat="accCombat" val="4.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9721" type="Weapon" name="Scarlet Dagger">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DAGGER" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="5" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1160" />
+        <set name="price" val="138" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1089" />
+            <set order="0x08" stat="mAtk" val="352" />
+            <set order="0x08" stat="rCrit" val="4" />
+            <add order="0x10" stat="accCombat" val="4.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9722" type="Weapon" name="Scarlet Slasher">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BIGSWORD" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1600" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1089" />
+            <set order="0x08" stat="mAtk" val="352" />
+            <set order="0x08" stat="rCrit" val="4" />
+            <add order="0x10" stat="accCombat" val="4.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9723" type="Weapon" name="Scarlet Spear">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="POLE" />
+        <set name="bodypart" val="lrhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="80" />
+        <set name="damage_range" val="0;0;66;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="2140" />
+        <set name="price" val="136000" />
+        <set name="soulshots" val="2" />
+        <set name="spiritshots" val="2" />
+        <set name="crystal_type" val="S" />
+        <set name="item_skill" val="3599-1" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1098" />
+            <set order="0x08" stat="mAtk" val="352" />
+            <set order="0x08" stat="rCrit" val="8" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9724" type="Weapon" name="Scarlet Bow">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BOW" />
+        <set name="bodypart" val="lrhand" />
+        <set name="random_damage" val="5" />
+        <set name="attack_range" val="500" />
+        <set name="damage_range" val="0;0;10;0" />
+        <set name="material" val="WOOD" />
+        <set name="weight" val="1950" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <set name="mp_consume" val="1" />
+        <set name="reuse_delay" val="1500" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1548" />
+            <set order="0x08" stat="mAtk" val="352" />
+            <set order="0x08" stat="rCrit" val="12" />
+            <add order="0x10" stat="accCombat" val="-3.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9725" type="Weapon" name="Scarlet Dual Sword">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="DUAL" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1600" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="1089" />
+            <set order="0x08" stat="mAtk" val="552" />
+            <set order="0x08" stat="rCrit" val="8" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id="9726" type="Weapon" name="Scarlet Caster">
+        <set name="default_action" val="equip" />
+        <set name="weapon_type" val="BLUNT" />
+        <set name="bodypart" val="rhand" />
+        <set name="random_damage" val="10" />
+        <set name="attack_range" val="40" />
+        <set name="damage_range" val="0;0;40;120" />
+        <set name="material" val="STEEL" />
+        <set name="weight" val="1600" />
+        <set name="price" val="768" />
+        <set name="soulshots" val="1" />
+        <set name="spiritshots" val="1" />
+        <set name="crystal_type" val="S" />
+        <for>
+            <set order="0x08" stat="pAtk" val="500" />
+            <set order="0x08" stat="mAtk" val="1112" />
+            <set order="0x08" stat="rCrit" val="12" />
+            <add order="0x10" stat="accCombat" val="-3.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+            <mul order="0x08" stat="MagicalMpConsumeRate" val="0.82" />
+        </for>
+    </item>
+    <item id="9727" type="Weapon" name="Unknown Scarlet">
+        <set name="default_action" val="equip" />
+        <for>
+            <set order="0x08" stat="pAtk" val="500" />
+            <set order="0x08" stat="mAtk" val="1112" />
+            <set order="0x08" stat="rCrit" val="12" />
+            <add order="0x10" stat="accCombat" val="-3.75" />
+            <set order="0x08" stat="pAtkSpd" val="340" />
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+            <mul order="0x08" stat="MagicalMpConsumeRate" val="0.82" />
+        </for>
+    </item>
+    <item id="9728" type="Weapon" name="Scarlet Shield">
+        <set name="default_action" val="equip" />
+        <set name="bodypart" val="lhand" />
+        <set name="crystal_type" val="A" />
+        <set name="crystal_count" val="97" />
+        <set name="material" val="CRYSTAL" />
+        <set name="weight" val="1190" />
+        <set name="price" val="1220000" />
+        <for>
+            <sub val='26' order='0x10' stat='rEvas'/>
+            <mul val="0.5" order="0x40" stat="pDef" />
+            <mul val="0.5" order="0x40" stat="mDef" />
+            <mul val="3" order="0x40" stat="pAtk" />
+            <mul val="3" order="0x40" stat="mAtk" />
+            <mul order="0x08" stat="MagicalMpConsumeRate" val="2.92" />
+            <enchant val='0' order='0x0C' stat='sDef'/>
+            <enchant val="0" order="0x0C" stat="pAtk" />
+            <enchant val="0" order="0x0C" stat="mAtk" />
+        </for>
+    </item>
+    <item id='9740' type="Armor" name="Draco Core Top (Fire) - Heavy	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="HEAVY" />
+        <set name="bodypart" val="chest" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='280'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9741' type="Armor" name="Draco Core Bottom (Fire) - Heavy	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="HEAVY" />
+        <set name="bodypart" val="legs" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='100'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9742' type="Armor" name="Draco Core Gloves (Fire) - Heavy	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="HEAVY" />
+        <set name="bodypart" val="gloves" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='85'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9743' type="Armor" name="Draco Core Boots (Fire) - Heavy	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="HEAVY" />
+        <set name="bodypart" val="feet" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='85'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9744' type="Armor" name="Draco Core Top (Fire) - Light 	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="LIGHT" />
+        <set name="bodypart" val="chest" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='280'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9745' type="Armor" name="Draco Core Bottom (Fire) - Light	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="LIGHT" />
+        <set name="bodypart" val="legs" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='100'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9746' type="Armor" name="Draco Core Gloves (Fire) - Light	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="LIGHT" />
+        <set name="bodypart" val="gloves" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='85'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9747' type="Armor" name="Draco Core Boots (Fire) - Light	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="LIGHT" />
+        <set name="bodypart" val="feet" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='85'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9748' type="Armor" name="Draco Core Top (Fire) - Robe 	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="MAGIC" />
+        <set name="bodypart" val="chest" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='280'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9749' type="Armor" name="Draco Core Bottom (Fire) - Robe	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="MAGIC" />
+        <set name="bodypart" val="legs" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='100'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9750' type="Armor" name="Draco Core Gloves (Fire) - Robe	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="MAGIC" />
+        <set name="bodypart" val="gloves" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='685'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9751' type="Armor" name="Draco Core Boots (Fire) - Robe	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="LIGHT" />
+        <set name="bodypart" val="feet" />
+        <set name="material" val="BRONZE" />
+        <set name="weight" val="8920" />
+        <set name="price" val="49200000" />
+        <for>
+            <add val='85'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9752' type="Armor" name="Draco Core Helmet (Fire) - Heavy	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="HEAVY" />
+        <set name="bodypart" val="head" />
+        <set name="crystal_type" val="A" />
+        <set name="crystal_count" val="139" />
+        <set name="material" val="CRYSTAL" />
+        <set name="weight" val="570" />
+        <set name="price" val="1740000" />
+        <for>
+            <add val='70'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9753' type="Armor" name="Draco Core Helmet (Fire) - Light	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="LIGHT" />
+        <set name="bodypart" val="head" />
+        <set name="crystal_type" val="A" />
+        <set name="crystal_count" val="139" />
+        <set name="material" val="CRYSTAL" />
+        <set name="weight" val="570" />
+        <set name="price" val="1740000" />
+        <for>
+            <add val='70'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <item id='9754' type="Armor" name="Draco Core Helmet (Fire) - Robe	[Level 3]">
+        <set name="default_action" val="equip" />
+        <set name="armor_type" val="MAGIC" />
+        <set name="bodypart" val="head" />
+        <set name="crystal_type" val="A" />
+        <set name="crystal_count" val="139" />
+        <set name="material" val="CRYSTAL" />
+        <set name="weight" val="570" />
+        <set name="price" val="1740000" />
+        <for>
+            <add val='70'  stat='pDef'/>
+            <enchant val='0'  stat='pDef'/>
+        </for>
+    </item>
+    <!-- this is an armor set definition
+    <armorset name="Sacrifice Heavy set" chest="9221" legs="0" head="9220" gloves="9222" feet="9223" skillId="7250" shield="0" shieldSkillId="0" enchant6Skill="7250"/>
+    if the skill ids for heavy, light and robe are 7107, 7108 and 7109 respectively, then create the armor set definitions for each Draco Core set Heavy, Light and Robe -->
+</list>

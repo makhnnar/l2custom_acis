@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+    <!-- Cursed weapon skills -->
+    <skill id="3700" levels="10" name="Mace of Mehimoloth">
+        <table name="#maxCp"> 12 13 14 15 17 19 21 23 25 27 </table>
+        <table name="#mAtk"> 3 4.5 6 7.5 9 10.5 11 11.5 12 12.5 </table>
+        <table name="#pAtk"> 3 3.25 3.50 3.75 4 4.25 4.50 5 5.50 5.75 </table>
+        <table name="#pDef"> 1.5 1.6 1.7 1.8 1.9 2 2.25 2.50 2.75 3 </table>
+        <table name="#mDef"> 2 2.1 2.2 2.3 2.4 2.5 2.75 3 3.25 3.5 </table>
+        <table name="#runSpd"> 4 6 8 10 12 14 16 18 19 20 </table>
+        <table name="#accCombat"> 15 20 25 30 35 40 45 50 55 60 </table>
+        <set name="target" val="SELF"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="PASSIVE"/>
+        <set name="isMagic" val="true"/>
+        <for>
+            <mul stat="maxCp" val="#maxCp"/>
+            <mul stat="pAtk" val="#pAtk"/>
+            <mul stat="mAtk" val="#mAtk"/>
+            <mul stat="pDef" val="#pDef"/>
+            <mul stat="mDef" val="#mDef"/>
+            <mul stat="mAtkSpd" val="1.15"/>
+            <add stat="accCombat" val="#accCombat"/>
+            <add stat="runSpd" val="#runSpd"/>
+            <mul stat="regMp" val="5"/>
+            <mul stat="regCp" val="20"/>
+            <mul stat="mReuse" val="0.5" />
+            <addMul stat="darkRes" val="15" />
+            <addMul stat="paralyzeVuln" val="30" />
+            <addMul stat="sleepVuln" val="30" />
+            <addMul stat="poisonVuln" val="50" />
+        </for>
+    </skill>
+    <skill id="3701" levels="10" name="Spirit Bow of Azrael">
+        <table name="#maxCp"> 12 13 14 15 17 19 21 23 25 27 </table>
+        <table name="#pAtk"> 3 4.5 6 7.5 9 10.5 11 11.5 12 12.5 </table>
+        <table name="#mAtk"> 3 3.25 3.50 3.75 4 4.25 4.50 5 5.50 5.75 </table>
+        <table name="#pDef"> 1.5 1.6 1.7 1.8 1.9 2 2.25 2.50 2.75 3 </table>
+        <table name="#mDef"> 2 2.1 2.2 2.3 2.4 2.5 2.75 3 3.25 3.5 </table>
+        <table name="#runSpd"> 4 6 8 10 12 14 16 18 19 20 </table>
+        <table name="#accCombat"> 5 10 15 20 25 30 35 40 45 50 </table>
+        <table name="#dist"> 50 75 100 125 150 175 200 225 250 275 </table>
+        <set name="target" val="SELF"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="PASSIVE"/>
+        <set name="isMagic" val="true"/>
+        <for>
+            <mul stat="maxCp" val="#maxCp"/>
+            <mul stat="pAtk" val="#pAtk"/>
+            <mul stat="mAtk" val="#mAtk"/>
+            <mul stat="pDef" val="#pDef"/>
+            <mul stat="mDef" val="#mDef"/>
+            <mul stat="pAtkSpd" val="1.10"/>
+            <add stat="accCombat" val="#accCombat"/>
+            <add stat="runSpd" val="#runSpd"/>
+            <mul stat="regMp" val="2"/>
+            <mul stat="regCp" val="20"/>
+            <mul stat="mReuse" val="0.8" />
+            <addMul stat="darkRes" val="15" />
+            <addMul stat="sleepVuln" val="30" />
+            <add stat="pAtkRange" val="#dist" />
+        </for>
+    </skill>
+    <skill id="3702" levels="10" name="Murzaraels Agony Dagger">
+        <table name="#maxCp"> 12 13 14 15 17 19 21 23 25 27 </table>
+        <table name="#pAtk"> 2 3.5 5 6.5 8 9.5 10 10.5 11 11.5 </table>
+        <table name="#mAtk"> 2 2.25 2.50 2.75 3 3.25 3.50 4 4.50 4.75 </table>
+        <table name="#pDef"> 1.15 1.25 1.35 1.45 1.55 1.65 1.75 1.85 1.95 2 </table>
+        <table name="#mDef"> 1.05 1.15 1.25 1.35 1.45 1.55 1.65 1.75 1.85 1.95 </table>
+        <table name="#runSpd"> 10 15 20 30 40 50 60 70 80 90 </table>
+        <table name="#accCombat"> 5 10 15 20 25 30 35 40 45 50 </table>
+        <set name="target" val="SELF"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="PASSIVE"/>
+        <set name="isMagic" val="true"/>
+        <for>
+            <mul stat="maxCp" val="#maxCp"/>
+            <mul stat="pAtk" val="#pAtk"/>
+            <mul stat="mAtk" val="#mAtk"/>
+            <mul stat="pDef" val="#pDef"/>
+            <mul stat="mDef" val="#mDef"/>
+            <mul stat="pAtkSpd" val="1.10"/>
+            <add stat="accCombat" val="#accCombat"/>
+            <add stat="runSpd" val="#runSpd"/>
+            <mul stat="regMp" val="1.5"/>
+            <mul stat="regCp" val="20"/>
+            <mul stat="mReuse" val="0.9" />
+            <addMul stat="darkRes" val="30" />
+            <addMul stat="sleepVuln" val="30" />
+            <add stat="absorbDam" val="50"/>
+            <effect name="SilentMove" abnormal="stealth" count="0x7fffffff" val="0" stackOrder="1" time="5"/>
+        </for>
+    </skill>
+    <!-- Spirit Bow of Azrael -->
+    <skill id="3704" levels="1" name="Create Cursed Arrow">
+        <set name="mpConsume" val="100" />
+        <set name="target" val="SELF" />
+        <set name="hitTime" val="10000" />
+        <set name="isMagic" val="true" />
+        <set name="skillType" val="CREATE_ITEM" />
+        <set name="reuseDelay" val="160000"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="itemConsumeId" val="1872"/><!-- animal bone -->
+        <set name="itemConsumeCount" val="1" />
+        <set name="create_item_id" val="9304" /><!-- cursed arrow -->
+        <set name="create_item_count" val="150" />
+        <set name="random_count" val="300" />
+    </skill>
+    <skill id="3705" levels="1" name="Shot of Death">
+        <set name="mpConsume" val="170"/>
+        <set name="weaponsAllowed" val="BOW" />
+        <set name="power" val="15000"/>
+        <set name="target" val="ONE"/>
+        <set name="skillType" val="PDAM"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="900"/>
+        <set name="effectRange" val="1400"/>
+        <set name="reuseDelay" val="100000"/>
+        <set name="overHit" val="true"/>
+        <set name="SSBoost" val="2.0"/>
+        <set name="lethal1" val="5"/>
+        <set name="lethal2" val="2"/>
+        <set name="hitTime" val="4000"/>
+    </skill>
+    <!-- Murzaraels Agony Dagger -->
+    <skill id="3706" levels="1" name="Blow of Death">
+        <set name="mpConsume" val="85"/>
+        <set name="nextActionAttack" val="true" />
+        <set name="weaponsAllowed" val="DAGGER"/>
+        <set name="power" val="15000"/>
+        <set name="target" val="ONE"/>
+        <set name="baseLandRate" val="200"/>
+        <set name="skillType" val="BLOW"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="40"/>
+        <set name="effectRange" val="400"/>
+        <set name="reuseDelay" val="100000"/>
+        <set name="lethal1" val="5"/>
+        <set name="lethal2" val="2"/>
+        <set name="SSBoost" val="2.0" />
+        <set name="hitTime" val="1800"/>
+        <set name="baseCritRate" val="15"/>
+    </skill>
+    <skill id="3707" levels="1" name="Demonic rage">
+        <set name="mpConsume" val="100"/>
+        <set name="target" val="SELF"/>
+        <set name="reuseDelay" val="450000"/>
+        <set name="hitTime" val="1000"/>
+        <set name="skillType" val="BUFF"/>
+        <set name="operateType" val="ACTIVE"/>
+        <for>
+            <effect name="Buff" time="15" val="0" stackOrder="2" stackType="speed_up_special">
+                <add stat="runSpd" val="150"/>
+                <mul stat="pAtkSpd" val="2"/>
+                <mul stat="pDef" val="0.1"/>
+            </effect>
+        </for>
+    </skill>
+    <!-- Mace of Mehimoloth skills -->
+    <skill id="3708" levels="1" name="Cursed Vortex">
+        <set name="mpInitialConsume" val="21"/>
+        <set name="mpConsume" val="300"/>
+        <set name="power" val="333"/>
+        <set name="target" val="ONE"/>
+        <set name="hitTime" val="6000"/>
+        <set name="element" val="DARK"/>
+        <set name="reuseDelay" val="180000"/>
+        <set name="skillType" val="DRAIN"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="isDebuff" val="true" />
+        <set name="isMagic" val="true"/>
+        <set name="castRange" val="900"/>
+        <set name="effectRange" val="1400"/>
+        <set name="absorbPart" val="1" />
+        <set name="magicLvl" val="77"/>
+        <set name="ignoreResists" val="true"/>
+        <for>
+            <effect count="5" name="ManaDamOverTime" time="2" val="40" stackOrder="1" stackType="multi_debuff" effectPower="80" effectType="MDOT">
+                <subDiv stat="darkRes" val="30" />
+                <mul stat="mDef" val="0.7" />
+            </effect>
+        </for>
+    </skill>
+    <skill id="3709" levels="1" name="Perpetual Suffering">
+        <set name="mpInitialConsume" val="14"/>
+        <set name="mpConsume" val="300"/>
+        <set name="magicLvl" val="77"/>
+        <set name="power" val="111"/>
+        <set name="target" val="ONE"/>
+        <set name="reuseDelay" val="150000"/>
+        <set name="hitTime" val="4000"/>
+        <set name="skillType" val="MUTE" />
+        <set name="element" val="DARK"/>
+        <set name="isDebuff" val="true" />
+        <set name="isMagic" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="600"/>
+        <set name="effectRange" val="1100"/>
+        <set name="killByDOT" val="true" />
+        <set name="ignoreResists" val="true"/>
+        <for>
+            <!--
+                the value time will affect the count value. Then, if time is define together with
+                count the count will be discounted each number of seconds defined on the time value
+                Ex:
+
+                time = 5
+                count = 15
+
+                it has to happen 5 seconds before to decrease the count value.
+
+                NOTE:if a skill is defined as killByDOT = true, the time value won't cancel the skill, only the count one
+                would do that
+            -->
+            <effect name="BurningSilence" count="60" val="136" stackOrder="8" stackType="silence_all" abnormal="flame"/>
+        </for>
+    </skill>
+    <!-- non cursed skill skills -->
+    <skill id="3710" levels="10" name="Mana Drain">
+        <table name="#hpConsume"> 48 58 71 74 80 82 87 88 97 98 </table>
+        <table name="#power"> 49 58 68 78 84 89 94 99 105 108 </table>
+        <set name="hpConsume" val="#hpConsume"/>
+        <set name="magicLvl" val="80"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="ONE"/>
+        <set name="element" val="DARK"/>
+        <set name="reuseDelay" val="180000"/>
+        <set name="hitTime" val="4000"/>
+        <set name="skillType" val="MANADRAIN"/>
+        <set name="isMagic" val="true"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="castRange" val="600"/>
+        <set name="effectRange" val="1000"/>
+        <set name="absorbPart" val="0.4" />
+    </skill>
+    <skill id="3711" levels="10" name="Rupture"><!--it is like hammer crush id 260-->
+        <table name="#mpConsume"> 48 58 71 74 80 82 87 88 97 98 </table>
+        <table name="#power"> 86 172 258 344 430 516 602 688 774 860 </table>
+        <set name="baseCritRate" val="15" />
+        <set name="mpInitialConsume" val="14"/>
+        <set name="mpConsume" val="#mpConsume"/>
+        <set name="magicLvl" val="77"/>
+        <set name="power" val="#power"/>
+        <set name="target" val="ONE"/>
+        <set name="reuseDelay" val="180000"/>
+        <set name="hitTime" val="4000"/>
+        <set name="skillType" val="PDAM" />
+        <set name="ignoreShld" val="true"/>
+        <set name="overHit" val="true"/>
+        <set name="SSBoost" val="2.0"/>
+        <set name="element" val="DARK"/>
+        <set name="isDebuff" val="true" />
+        <set name="castRange" val="40"/>
+        <set name="effectRange" val="400"/>
+        <set name="operateType" val="ACTIVE"/>
+        <set name="hitTime" val="1080"/>
+        <set name="coolTime" val="720" />
+        <set name="nextActionAttack" val="true" />
+        <for>
+            <effect count="60" name="DamOverTimeIncreases" val="200" stackOrder="8" stackType="dot_attr" abnormal="flame" player_state="moving"/>
+        </for>
+    </skill>
+    <skill id="3712" levels="1" name="Fury of madness">
+        <set name="mpConsume" val="12"/>
+        <set name="target" val="SELF"/>
+        <set name="skillType" val="CONT"/>
+        <set name="operateType" val="TOGGLE"/>
+        <for>
+            <effect count="0x7fffffff" name="BurningSilence" val="33">
+                <mul stat="pAtkSpd" val="1.65"/>
+                <mul stat="pAtk" val="2"/>
+                <mul stat="pDef" val="0.5"/>
+                <mul stat="mDef" val="0.5"/>
+            </effect>
+        </for>
+    </skill>
+    <skill id="3713" levels="9" name="Hammer of God">
+        <set name="mpConsume" val="120"/>
+        <set name="isDebuff" val="true" />
+        <set name="isMagic" val="true" />
+        <set name="magicLvl" val="80" />
+        <set name="operateType" val="ACTIVE" />
+        <set name="power" val="180" />
+        <set name="skillType" val="STUN" />
+        <set name="target" val="ONE" />
+        <set name="hitTime" val="12000"/>
+        <set name="reuseDelay" val="180000"/>
+        <set name="castRange" val="600"/>
+        <set name="effectRange" val="1000"/>
+        <for>
+            <effect name="Stun" time="3" val="0" stackOrder="1" stackType="stun" />
+        </for>
+    </skill>
+    <skill id="3714" levels="1" name="Dark Magic">
+        <set name="hpConsume" val="300"/>
+        <set name="target" val="SELF"/>
+        <set name="skillType" val="CONT"/>
+        <set name="operateType" val="TOGGLE"/>
+        <for>
+            <effect count="0x7fffffff" name="DamOverTimeIncreases" val="33" player_state="casting" abnormal="flame">
+                <mul stat="mAtkSpd" val="1.65"/>
+                <mul stat="mAtk" val="2"/>
+                <mul stat="pDef" val="0.5"/>
+                <mul stat="mDef" val="0.5"/>
+            </effect>
+        </for>
+    </skill>
+</list>

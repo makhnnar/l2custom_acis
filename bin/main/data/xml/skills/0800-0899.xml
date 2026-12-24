@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+	<skill id="825" levels="1" name="Sharp Edge">
+		<set name="magicLvl" val="49" />
+		<set name="mpInitialConsume" val="16" />
+		<set name="mpConsume" val="28" />
+		<set name="target" val="ONE" />
+		<set name="reuseDelay" val="2000" />
+		<set name="hitTime" val="4000" />
+		<set name="skillType" val="BUFF" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect name="Buff" time="3600" val="0" stackOrder="1"
+				stackType="ws_weapon">
+				<mul  stat="pAtk" val="1.05">
+					<using kind="SWORD,BIGSWORD,DUAL,DAGGER,POLE,DUALFIST" />
+				</mul>
+				<basemul  stat="rCrit" val="0.2">
+					<using kind="SWORD,BIGSWORD,DUAL,DAGGER,POLE,DUALFIST" />
+				</basemul>
+			</effect>
+		</for>
+	</skill>
+	<skill id="826" levels="1" name="Spike">
+		<set name="magicLvl" val="49" />
+		<set name="mpInitialConsume" val="16" />
+		<set name="mpConsume" val="28" />
+		<set name="target" val="ONE" />
+		<set name="reuseDelay" val="2000" />
+		<set name="hitTime" val="4000" />
+		<set name="skillType" val="BUFF" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect name="Buff" time="3600" val="0" stackOrder="1"
+				stackType="ws_weapon">
+				<mul  stat="pAtk" val="1.05">
+					<using kind="BLUNT,BIGBLUNT" />
+				</mul>
+			</effect>
+		</for>
+	</skill>
+	<skill id="827" levels="1" name="Restring">
+		<set name="magicLvl" val="49" />
+		<set name="mpInitialConsume" val="16" />
+		<set name="mpConsume" val="28" />
+		<set name="target" val="ONE" />
+		<set name="reuseDelay" val="2000" />
+		<set name="hitTime" val="4000" />
+		<set name="skillType" val="BUFF" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect name="Buff" time="3600" val="0" stackOrder="1"
+				stackType="ws_weapon">
+				<mul stat="pAtk" val="1.05">
+					<using kind="BOW" />
+				</mul>
+				<add stat="pAtkRange" val="100">
+					<using kind="BOW" />
+				</add>
+			</effect>
+		</for>
+	</skill>
+	<skill id="828" levels="1" name="Case Harden">
+		<set name="magicLvl" val="46" />
+		<set name="mpInitialConsume" val="15" />
+		<set name="mpConsume" val="25" />
+		<set name="target" val="ONE" />
+		<set name="reuseDelay" val="2000" />
+		<set name="hitTime" val="4000" />
+		<set name="skillType" val="BUFF" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect name="Buff" time="3600" val="0" stackOrder="1"
+				stackType="ws_armor">
+				<mul  stat="pDef" val="1.1">
+					<and>
+						<using kind="HEAVY" />
+						<not>
+							<using kind="LIGHT,MAGIC" />
+						</not>
+					</and>
+				</mul>
+			</effect>
+		</for>
+	</skill>
+	<skill id="829" levels="1" name="Hard Tanning">
+		<set name="magicLvl" val="46" />
+		<set name="mpInitialConsume" val="15" />
+		<set name="mpConsume" val="25" />
+		<set name="target" val="ONE" />
+		<set name="reuseDelay" val="2000" />
+		<set name="hitTime" val="4000" />
+		<set name="skillType" val="BUFF" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect name="Buff" time="3600" val="0" stackOrder="1"
+				stackType="ws_armor">
+				<mul  stat="pDef" val="1.05">
+					<and>
+						<using kind="LIGHT" />
+						<not>
+							<using kind="HEAVY,MAGIC" />
+						</not>
+					</and>
+				</mul>
+				<add  stat="rEvas" val="2">
+					<and>
+						<using kind="LIGHT" />
+						<not>
+							<using kind="HEAVY,MAGIC" />
+						</not>
+					</and>
+				</add>
+			</effect>
+		</for>
+	</skill>
+	<skill id="830" levels="1" name="Embroider">
+		<set name="magicLvl" val="46" />
+		<set name="mpInitialConsume" val="15" />
+		<set name="mpConsume" val="25" />
+		<set name="target" val="ONE" />
+		<set name="reuseDelay" val="2000" />
+		<set name="hitTime" val="4000" />
+		<set name="skillType" val="BUFF" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect name="Buff" time="3600" val="0" stackOrder="1"
+				stackType="ws_armor">
+				<mul  stat="pDef" val="1.05">
+					<and>
+						<using kind="MAGIC" />
+						<not>
+							<using kind="HEAVY,LIGHT" />
+						</not>
+					</and>
+				</mul>
+				<add  stat="regMp" val="2">
+					<and>
+						<using kind="MAGIC" />
+						<not>
+							<using kind="HEAVY,LIGHT" />
+						</not>
+					</and>
+				</add>
+			</effect>
+		</for>
+	</skill>
+
+	<skill id="832" levels="3" name="Boost Atack Fury">
+		<table name="#rate">1.15 1.17 1.19</table>
+		<set name="target" val="SELF"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="operateType" val="PASSIVE"/>
+		<for>
+			<mul stat="pAtkSpd" val="#rate">
+				<player hp="30"/>
+			</mul>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="833" levels="10" name="Nature Arrest" >
+		<table name="#power">80 81 82 82 83 84 84 85 86 86 90</table>
+		<table name="#chance">80 82 84 86 88 90 92 93 96 98 100</table>
+		<table name="#mpConsume">105 107 108 109 110 111 112 113 114 124 130</table>
+		<set name="mpConsume" val="#mpConsume"/>
+		<set name="power" val="#power"/>
+		<set name="chance" val="#chance"/>
+		<set name="magicLvl" val="77"/>
+		<set name="saveVs" val="MEN"/>
+		<set name="ignoreResists" val="true"/>
+		<set name="target" val="ONE"/>
+		<set name="reuseDelay" val="280000"/>
+		<set name="hitTime" val="2000"/>
+		<set name="skillType" val="ROOT"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="150"/>
+		<set name="effectRange" val="650"/>
+		<set name="isDebuff" val="true"/>
+		<for>
+			<effect count="1" name="Root" time="10" val="0" stackOrder="1" stackType="Root" noicon="1"/>
+			<effect count="1" name="DamOverTime" val="#power" time="10"/>
+		</for>
+	</skill>
+
+	<skill id="835" levels="4" name="Seal of Soul">
+		<table name="#dmg">77 94 108 118</table>
+		<table name="#power">710 751 791 831 </table>
+		<table name="#mpConsume_Init">20 23 29 31</table>
+		<table name="#mpConsume">77 92 113 122</table>
+		<table name="#magicLvl">48 56 68 74</table>
+		<table name="#rate">0.52 0.48 0.44 0.40</table>
+		<table name="#rPatk">0.92 0.88 0.74 0.70</table>
+		<table name="#stunvuln">1.22 1.38 1.54 1.70</table>
+		<set name="baseCritRate" val="15" />
+		<set name="power" val="#power" />
+		<set name="weaponsAllowed" val="DUAL" /> <!-- Blunt/Big Blunt -->
+		<set name="mpConsume" val="#mpConsume" />
+		<set name="nextActionAttack" val="true" />
+		<set name="target" val="ONE" />
+		<set name="hitTime" val="1080" />
+		<set name="saveVs" val="STR" />
+		<set name="skillType" val="PDAM" />
+		<set name="SSBoost" val="2.0" />
+		<set name="magicLvl" val="#magicLvl" />
+		<set name="overHit" val="true" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="reuseDelay" val="280000" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect count="25" name="ManaDamOverTime" time="1" val="#dmg">
+				<mul  stat="runSpd" val="#rate"/>
+				<mul  stat="pAtkSpd" val="#rPatk"/>
+				<mul  stat="stunVuln" val="#stunvuln"/>
+				<mul  stat="pReuse" val="1.5"/>
+			</effect>
+		</for>
+	</skill>
+
+	<!-- not used in the game -->
+	<skill id="836" levels="1" name="Dance of Angry" >
+		<set name="mpConsume" val="60"/>
+		<set name="nextDanceCost" val="30"/>
+		<set name="target" val="PARTY"/>
+		<set name="skillRadius" val="1000"/>
+		<set name="reuseDelay" val="300000"/>
+		<set name="hitTime" val="2500"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="isDance" val="true"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="-1"/>
+		<set name="effectRange" val="-1"/>
+		<set name="aggroPoints" val="549"/>
+		<for>
+			<effect name="Buff" time="300" count="1" val="0">
+				<mul  stat="pAtk" val="1.25"/>
+				<mul  stat="pAtkSpd" val="1.18"/>
+				<mul  stat="runSpd" val="1.18"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="837" levels="1" name="Dance of Decition">
+		<set name="mpConsume" val="60"/>
+		<set name="nextDanceCost" val="30"/>
+		<set name="target" val="PARTY"/>
+		<set name="skillRadius" val="1000"/>
+		<set name="reuseDelay" val="300000"/>
+		<set name="hitTime" val="2500"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="isDance" val="true"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="-1"/>
+		<set name="effectRange" val="-1"/>
+		<set name="aggroPoints" val="549"/>
+		<enchant1 name="aggroPoints" val="655"/>
+		<enchant2 name="aggroPoints" val="655"/>
+		<enchant2 name="mpConsume" val="#ench2MpConsume"/>
+		<for>
+			<effect name="Buff" time="300" count="1" val="0">
+				<mul  stat="mAtk" val="1.25"/>
+				<mul  stat="mAtkSpd" val="1.18"/>
+				<mul  stat="runSpd" val="1.08"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="838" levels="1" name="Dance of God's Shield">
+		<set name="mpConsume" val="120"/>
+		<set name="nextDanceCost" val="30"/>
+		<set name="target" val="PARTY"/>
+		<set name="skillRadius" val="1000"/>
+		<set name="reuseDelay" val="300000"/>
+		<set name="hitTime" val="2500"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="isDance" val="true"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="-1"/>
+		<set name="effectRange" val="-1"/>
+		<set name="aggroPoints" val="549"/>
+		<for>
+			<effect name="Buff" time="300" count="1" val="0">
+				<mul  stat="mDef" val="1.28"/>
+				<mul  stat="pDef" val="1.28"/>
+				<mul  stat="sDef" val="1.28"/>
+				<mul  stat="bowWpnVuln" val="0.9"/>
+				<mul  stat="cancelVuln" val="0.9"/>
+				<mul  stat="stunVuln" val="0.9"/>
+				<mul  stat="bleedVuln" val="0.9"/>
+				<mul  stat="paralyzeVuln" val="0.9"/>
+				<mul  stat="daggerWpnVuln" val="0.9"/>
+				<!--<mul  stat="magicDamVul" val="0.8"/> no lo reconoce para interlude-->
+				<mul  stat="pvpPhysSkillsDmg" val="0.9"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="839" levels="1" name="Dance of God's Soul">
+		<set name="mpConsume" val="120"/>
+		<set name="nextDanceCost" val="30"/>
+		<set name="target" val="PARTY"/>
+		<set name="skillRadius" val="1000"/>
+		<set name="reuseDelay" val="300000"/>
+		<set name="hitTime" val="2500"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="isDance" val="true"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="-1"/>
+		<set name="effectRange" val="-1"/>
+		<set name="aggroPoints" val="549"/>
+		<for>
+			<effect name="Buff" time="300" count="1" val="0">
+				<mul  stat="maxMp" val="1.48"/>
+				<mul  stat="maxHp" val="1.48"/>
+				<mul  stat="regMp" val="1.8"/>
+				<mul  stat="regHp" val="1.8"/>
+				<mul  stat="gainMp" val="1.8"/>
+				<mul  stat="gainHp" val="1.8"/>
+				<mul  stat="maxCp" val="1.48"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="840" levels="1" name="Dance of Elevation">
+		<set name="mpConsume" val="220"/>
+		<set name="nextDanceCost" val="30"/>
+		<set name="target" val="PARTY"/>
+		<set name="skillRadius" val="1000"/>
+		<set name="reuseDelay" val="600000"/>
+		<set name="hitTime" val="2500"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="isDance" val="true"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="-1"/>
+		<set name="effectRange" val="-1"/>
+		<set name="aggroPoints" val="549"/>
+		<for>
+			<effect name="Buff" time="30" count="1" val="0">
+				<mul  stat="pAtk" val="2.48"/>
+				<mul  stat="mAtk" val="2.48"/>
+				<mul  stat="pAtkSpd" val="1.4"/>
+				<mul  stat="mAtkSpd" val="1.4"/>
+				<mul  stat="mCritRate" val="2"/>
+				<mul  stat="rCrit" val="2"/>
+				<mul  stat="mReuse" val="0.8"/>
+				<mul  stat="pReuse" val="0.8"/>
+				<mul  stat="pDef" val="0.3"/>
+				<mul  stat="mDef" val="0.3"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="841" levels="1" name="Dance of Salvation">
+		<set name="mpConsume" val="10"/>
+		<set name="nextDanceCost" val="30"/>
+		<set name="target" val="PARTY"/>
+		<set name="skillRadius" val="1000"/>
+		<set name="reuseDelay" val="900000"/>
+		<set name="hitTime" val="2500"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="isDance" val="true"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="-1"/>
+		<set name="effectRange" val="-1"/>
+		<for>
+			<effect name="Buff" time="60" count="1" val="0">
+				<mul stat="pAtk" val="0.08"/>
+				<mul stat="mAtk" val="0.08"/>
+				<mul stat="pAtkSpd" val="0.08"/>
+				<mul stat="mAtkSpd" val="0.08"/>
+				<mul stat="mReuse" val="0.1"/>
+				<mul stat="pReuse" val="0.1"/>
+				<mul stat="regMp" val="10"/>
+				<mul stat="regHp" val="10"/>
+				<mul stat="pDef" val="10"/>
+				<mul stat="mDef" val="10"/>
+				<mul stat="runSpd" val="2"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="842" levels="1" name="View Weakness Points">
+		<set name="baseCritRate" val="15" />
+		<set name="power" val="931" />
+		<set name="weaponsAllowed" val="DAGGER" /> <!-- dagger -->
+		<set name="mpConsume" val="19" />
+		<set name="nextActionAttack" val="true" />
+		<set name="target" val="ONE" />
+		<set name="hitTime" val="1080" />
+		<set name="saveVs" val="WIT" />
+		<set name="skillType" val="PDAM" />
+		<set name="SSBoost" val="2.0" />
+		<set name="magicLvl" val="76" />
+		<set name="overHit" val="true" />
+		<set name="operateType" val="ACTIVE" />
+		<set name="reuseDelay" val="900000" />
+		<set name="castRange" val="40" />
+		<set name="effectRange" val="400" />
+		<for>
+			<effect count="20" name="DamOverTime" time="1" val="288" effectPower="60" effectType="DEBUFF">
+				<mul  stat="runSpd" val="0.80"/>
+				<mul  stat="pAtkSpd" val="0.80"/>
+				<mul  stat="mAtkSpd" val="0.80"/>
+				<mul  stat="daggerWpnVuln" val="3.80"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="843" levels="1" name="Nocker Shield">
+		<set name="weaponsAllowed" val="SHIELD" />
+		<set name="magicLvl" val="77"/>
+		<set name="mpConsume" val="84"/>
+		<set name="nextActionAttack" val="true"/>
+		<set name="saveVs" val="CON"/>
+		<set name="power" val="800"/>
+		<set name="target" val="ONE"/>
+		<set name="reuseDelay" val="280000"/>
+		<set name="hitTime" val="1200"/>
+		<set name="coolTime" val="300"/>
+		<set name="skillType" val="PDAM" />
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="40"/>
+		<set name="effectRange" val="400"/>
+		<for>
+			<effect count="1" name="Buff" time="30" val="0" stackOrder="10" stackType="accuracyDown">
+				<mul stat="accCombat" val="0.3"/>
+				<mul stat="runSpd" val="0.5"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="844" levels="1" name="Embestida">
+		<set name="weaponsAllowed" val="SHIELD" />
+		<set name="magicLvl" val="85"/>
+		<set name="mpConsume" val="84"/>
+		<set name="nextActionAttack" val="true"/>
+		<set name="saveVs" val="CON"/>
+		<set name="power" val="800"/>
+		<set name="lvlDepend" val="2"/>
+		<set name="target" val="ONE"/>
+		<set name="reuseDelay" val="280000"/>
+		<set name="hitTime" val="1200"/>
+		<set name="coolTime" val="300"/>
+		<set name="skillType" val="PDAM" />
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="1200"/>
+		<set name="effectRange" val="4000"/>
+		<for>
+			<effect count="1" name="Stun" time="5" val="0" stackOrder="1" stackType="Stun">
+				<using kind="Shield"/>
+			</effect>
+			<effect self="1" count="1" name="Buff" time="3" val="0">
+				<mul stat="runSpd" val="4"/>
+				<using kind="Shield"/>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="845" levels="1" name="Raining Stunning Shot">
+		<set name="weaponsAllowed" val="BOW"/>
+		<set name="mpConsume" val="317"/>
+		<set name="saveVs" val="CON"/>
+		<set name="power" val="4784"/>
+		<set name="magicLvl" val="80"/>
+		<set name="target" val="AREA"/>
+		<set name="overHit" val="true"/>
+		<set name="SSBoost" val="2.0"/>
+		<set name="reuseDelay" val="280000"/>
+		<set name="hitTime" val="3000"/>
+		<set name="coolTime" val="1000"/>
+		<set name="skillType" val="PDAM"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="castRange" val="900"/>
+		<set name="effectRange" val="1400"/>
+		<set name="isDebuff" val="true"/>
+		<set name="nextActionAttack" val="false"/>
+		<for>
+			<effect count="1" name="Stun" time="5" val="0" stackOrder="1" stackType="Stun" effectPower="50" effectType="STUN"/>
+			<effect count="1" name="RemoveTarget" noicon="1" time="1" val="0" effectPower="50" effectType="DEBUFF"/>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="846" levels="1" name="Inmutation">
+		<set name="target" val="SELF"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="operateType" val="PASSIVE"/>
+		<for>
+			<mul stat="pDef" val="13">
+				<player resting="true"/>
+			</mul>
+			<mul stat="mDef" val="7.5">
+				<player resting="true"/>
+			</mul>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="847" levels="1" name="Angry Wind"><!--for dark elven-->
+		<set name="mpConsume" val="200"/>
+		<set name="target" val="SELF"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="reuseDelay" val="900000"/>
+		<set name="hitTime" val="2000"/>
+		<set name="weaponsAllowed" val="BOW"/>
+		<cond msg="Bow required.">
+			<using kind="BOW"/>
+		</cond>
+		<for>
+			<effect count="1" name="Buff" time="60" val="0">
+				<mul stat="pAtk" val="1.5">
+					<using kind="BOW"/>
+				</mul>
+				<mul stat="accCombat" val="2">
+					<using kind="BOW"/>
+				</mul>
+				<mul stat="runSpd" val="1.5">
+					<using kind="BOW"/>
+				</mul>
+				<add stat="pAtkRange" val="400">
+					<using kind="BOW"/>
+				</add>
+			</effect>
+		</for>
+	</skill>
+	<!-- not used in the game -->
+	<skill id="848" levels="1" name="Pirate Eye"><!--for humans-->
+		<set name="mpConsume" val="200"/>
+		<set name="target" val="SELF"/>
+		<set name="skillType" val="BUFF"/>
+		<set name="operateType" val="ACTIVE"/>
+		<set name="reuseDelay" val="900000"/>
+		<set name="hitTime" val="2000"/>
+		<set name="weaponsAllowed" val="BOW"/>
+		<cond msg="Bow required.">
+			<using kind="BOW"/>
+		</cond>
+		<for>
+			<effect count="1" name="Buff" time="60" val="0">
+				<mul stat="pAtk" val="1.15">
+					<using kind="BOW"/>
+				</mul>
+				<mul stat="pAtkSpd" val="1.15">
+					<using kind="BOW"/>
+				</mul>
+				<mul stat="rCrit" val="2">
+					<using kind="BOW"/>
+				</mul>
+				<mul stat="mReuse" val="0.2">
+					<using kind="BOW"/>
+				</mul>
+				<mul stat="PhysicalMpConsumeRate" val="0.1">
+					<using kind="BOW"/>
+				</mul>
+			</effect>
+		</for>
+	</skill>
+
+</list>
