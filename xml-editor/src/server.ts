@@ -47,6 +47,19 @@ Bun.serve({
       files = await findXmlFiles(realXmlRoot);
       return json({ files });
     }
+    if (url.pathname === "/api/search" && request.method === "GET") {
+      files = await findXmlFiles(realXmlRoot);
+      const query = (url.searchParams.get("q") ?? "").trim().toLocaleLowerCase();
+      if (!query) return json({ files });
+      const matches = await Promise.all(
+        files.map(async (path) => {
+          if (path.toLocaleLowerCase().includes(query)) return path;
+          const content = await Bun.file(resolve(realXmlRoot, path)).text();
+          return content.toLocaleLowerCase().includes(query) ? path : null;
+        }),
+      );
+      return json({ files: matches.filter((path): path is string => path !== null) });
+    }
     if (url.pathname === "/api/index" && request.method === "GET") return json(referenceIndex);
     if (url.pathname === "/api/file" && request.method === "GET") {
       const path = url.searchParams.get("path") ?? "";

@@ -1,4 +1,4 @@
-import { fetchFile, fetchFiles, fetchIndex, saveFileContent } from "./api.ts";
+import { fetchFile, fetchFiles, fetchIndex, saveFileContent, searchFiles } from "./api.ts";
 import { CodeEditorController } from "./code-editor.ts";
 import { $, escapeHtml, formatBytes, groupLabel } from "./dom.ts";
 import { DocumentDraft } from "./draft.ts";
@@ -39,6 +39,27 @@ let index: ReferenceIndex = {
 let referenceKind: ReferenceKind = "items";
 let toastTimer = 0;
 let validationTimer = 0;
+let searchTimer = 0;
+let searchRequest = 0;
+
+async function updateFileSearch(): Promise<void> {
+  const query = searchInput.value;
+  const request = ++searchRequest;
+  window.clearTimeout(searchTimer);
+  if (!query.trim()) {
+    renderTree(fileTree, files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p));
+    return;
+  }
+  searchTimer = window.setTimeout(async () => {
+    try {
+      const result = await searchFiles(query);
+      if (request !== searchRequest || query !== searchInput.value) return;
+      renderTree(fileTree, result.files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p));
+    } catch (error) {
+      if (request === searchRequest) showToast(error instanceof Error ? error.message : "Could not search XML files", true);
+    }
+  }, 180);
+}
 
 function showToast(message: string, isError = false): void {
   toast.textContent = message;
@@ -147,7 +168,7 @@ async function openFile(path: string): Promise<void> {
     updateDocumentHeader(path, file.content);
     codeEditor.setValue(file.content, false);
     updateDirtyState();
-    renderTree(fileTree, files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p), searchInput.value);
+    void updateFileSearch();
     renderSymbols(documentSymbols, draft.content, index);
     validateXml();
     if (draft.mode === "form") {
@@ -208,7 +229,7 @@ async function refreshFiles(): Promise<void> {
     updateDirtyState();
     renderSymbols(documentSymbols, null, index);
   }
-  renderTree(fileTree, files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p), searchInput.value);
+  void updateFileSearch();
 }
 
 modeCodeBtn.addEventListener("click", () => setMode("code"));
@@ -230,9 +251,7 @@ $("#reload-button").addEventListener("click", async () => {
 });
 
 $("#browse-button").addEventListener("click", () => searchInput.focus());
-searchInput.addEventListener("input", () =>
-  renderTree(fileTree, files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p), searchInput.value),
-);
+searchInput.addEventListener("input", () => void updateFileSearch());
 referenceSearch.addEventListener("input", () =>
   renderReferences(referenceList, referenceSearch, referenceKind, index, insertReference),
 );

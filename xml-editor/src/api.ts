@@ -11,6 +11,10 @@ export function fetchFiles(): Promise<{ files: string[] }> {
   return requestJson<{ files: string[] }>("/api/files");
 }
 
+export function searchFiles(query: string): Promise<{ files: string[] }> {
+  return requestJson<{ files: string[] }>(`/api/search?q=${encodeURIComponent(query)}`);
+}
+
 export function fetchIndex(): Promise<ReferenceIndex> {
   return requestJson<ReferenceIndex>("/api/index");
 }
