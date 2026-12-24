@@ -196,3 +196,91 @@ API.
   the order of later forms.
 - Phase 5 runs throughout implementation as focused regression tests are added,
   then closes with broader end-to-end checks and documentation.
+
+## Follow-up — Recognize repeated XML structures beyond the current allowlist
+
+### Problem and evidence
+
+Form detection currently parses XML, requires a `<list>` root, and then
+recognizes only a fixed set of filenames and directories. A structurally
+regular file outside that allowlist therefore falls back to Code mode even
+when it contains clear repeated records. The existing CST already exposes
+element names, attributes, child elements, and source spans, so the principal
+gap is form discovery and rendering rather than basic tree parsing.
+
+The following files illustrate distinct unsupported shapes:
+
+- `src/main/resources/data/xml/buyLists.xml`: repeated `<buyList id npcId>`
+  records, each with repeated `<product id price>` children. This is the
+  primary nested-list pilot.
+- `src/main/resources/data/xml/instantTeleports.xml`: repeated
+  `<telPosList npcId>` groups containing `<loc x y z>` children. Its structure
+  resembles the supported `teleports.xml` family, but detection currently
+  matches the exact filename `teleports.xml`.
+- `src/main/resources/data/xml/bufferSkills.xml`: repeated `<category type>`
+  groups with `<buff id desc>` children.
+- `src/main/resources/data/xml/summonItems.xml`: a flat list of
+  `<item id npcId summonType>` records, with comments that must be preserved.
+- `src/main/resources/data/xml/recipes.xml`: repeated `<recipe>` records, but
+  attributes such as `material` contain encoded lists. Such values must not be
+  mistaken for ordinary scalar fields or silently decomposed without a
+  dedicated definition.
+
+### Work
+
+1. Separate structural candidate discovery from semantic form-family
+   selection. Inspect repeated sibling elements, their attribute sets, and
+   repeated child elements. Treat paths and filenames as hints, not the sole
+   criterion for whether a form can be rendered.
+2. Introduce a small declarative form descriptor for known semantics:
+   record element, field labels and types, child collections, default values,
+   and known reference kinds. Prefer explicit descriptors when field meaning
+   matters; do not infer item/NPC/skill references from an `id` name alone.
+3. For high-confidence repeated-record shapes without a dedicated descriptor,
+   provide a conservative generic form. Infer number or boolean controls only
+   when observed values consistently support them; otherwise use text
+   controls. Preserve unrecognized attributes and children and clearly mark
+   fields whose semantics are unknown.
+4. Render repeated nested children as collapsible sections with add, edit, and
+   remove controls. For the buy-list pilot, show each buy list's `id` and
+   `npcId`, with a Products section containing recognizable `id` and `price`
+   inputs for each product.
+5. Reuse targeted source-span edits. Reparse after each edit and preserve
+   comments, source ordering, formatting, and unsupported sections. Do not
+   normalize or reserialize the whole document.
+6. Retain the Code-mode fallback for malformed XML, ambiguous structures, or
+   content that cannot be safely represented. Explain why a template was not
+   generated; do not silently omit data or imply that a partial form covers
+   the whole file.
+7. Add focused tests for structural detection and form operations using the
+   buy-list, category/buff, flat-record, and encoded-recipe shapes. Cover
+   add/edit/remove, empty collections, comments, unknown children, malformed
+   XML, and preservation of unrelated source.
+8. Document which forms are explicit templates, which are inferred, and
+   which structures remain Code-only.
+
+### Acceptance criteria
+
+- `buyLists.xml` opens in Form mode with editable buy-list fields and a
+  collapsible products collection; users can add and remove both levels.
+- At least one other nested shape, such as `bufferSkills.xml`, is rendered
+  through the same reusable collection pattern rather than a filename-only
+  special case.
+- A structurally equivalent file such as `instantTeleports.xml` is recognized
+  based on its shape or an explicit descriptor, without relying only on an
+  exact basename.
+- Form edits round-trip to Code mode and preserve comments, unknown content,
+  ordering, and formatting outside the edited spans.
+- Ambiguous or encoded values such as recipe material lists are not presented
+  as safely structured without an explicit field definition.
+
+### Suggested implementation order
+
+1. Add a structural inspector and tests for repeated sibling and nested
+   collection detection.
+2. Implement the buy-list template and collapsible nested-list UI as the pilot.
+3. Validate source preservation and form/code synchronization on real files.
+4. Add explicit descriptors for other clear patterns, then enable conservative
+   generic forms where inference confidence is adequate.
+5. Review the remaining XML inventory and retain Code-only fallback for
+   irregular or semantically encoded data until a safe descriptor exists.
