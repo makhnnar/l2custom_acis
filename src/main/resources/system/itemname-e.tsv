@@ -9441,9 +9441,9 @@ id	name	add_name	description	popup	set_ids	set_bonus_desc	set_extra_id	set_extra
 9728	Scarlet Shield			-1					0	0	0	
 14001	Demonic Sword Zariche			-1					0	0	0	
 14649	Unknown Demonic Weapon			-1					0	0	0	
-9301	Mace of Mehimoloth			-1					0	0	0	
-9302	Spirit Bow of Azrael			-1					0	0	0	
-9303	Murzaraels Agony Dagger			-1					0	0	0	
+9301	Mace of Mehimoloth		Increases casting sped by 15% and M. Atk by 1500.	-1					0	0	0	
+9302	Spirit Bow of Azrael		Increase Attack Speed by 4% and increases the chance of a critical attack by about 6%.  Also enhances damage to target during PvP.	-1					0	0	0	
+9303	Murzaraels Agony Dagger		Increases the chance of a critical attack by about 8% and adds 5% attack speed.  Also Enhances damage to target during PvP.	-1					0	0	0	
 9304	Cursed Arrow			-1					0	0	0	
 9727	Unknown Scarlet			-1					0	0	0	
 9954	Unknow Antharas Dual Blade			-1					0	0	0	

@@ -30205,42 +30205,42 @@ skill_id	skill_level	oper_type	mp_consume	cast_range	cast_style	hit_time	is_magi
 3600	10	2	0	-1	0	0.000000	0			icon.skill1062	0	0	0	0	-1	-1
 3601	10	2	0	-1	0	0.000000	0			icon.skill1086	0	0	0	0	-1	-1
 3602	10	2	0	-1	0	0.000000	0			icon.skill1240	0	0	0	0	-1	-1
-3700	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3700	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3700	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	4	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	5	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	6	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	7	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	8	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	9	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3700	10	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3701	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3701	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	4	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	5	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	6	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	7	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	8	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	9	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3701	10	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3702	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3702	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	4	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	5	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	6	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	7	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	8	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	9	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3702	10	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3704	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3705	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3706	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3707	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3708	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3709	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
+3700	1	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
+3700	2	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
+3700	3	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	4	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	5	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	6	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	7	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	8	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	9	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	10	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3701	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_draconic_bow_i000	0	0	0	0	8	10
+3701	2	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_draconic_bow_i000	0	0	0	0	8	10
+3701	3	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	4	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	5	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	6	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	7	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	8	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	9	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	10	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3702	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
+3702	2	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
+3702	3	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	4	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	5	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	6	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	7	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	8	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	9	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	10	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3704	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_draconic_bow_i000	0	0	0	0	8	10
+3705	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_draconic_bow_i000	0	0	0	0	8	10
+3706	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
+3707	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
+3708	1	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
+3709	1	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
 3710	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
 3710	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
 3710	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
