@@ -36,6 +36,20 @@ services:
       db:
         condition: service_healthy
 
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: l2_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+      UPLOAD_LIMIT: 100M
+    ports:
+      - "8089:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
   gameserver-registration:
     build: .
     working_dir: /opt/l2custom_acis/login
