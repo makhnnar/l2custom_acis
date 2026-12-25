@@ -30205,8 +30205,8 @@ skill_id	skill_level	oper_type	mp_consume	cast_range	cast_style	hit_time	is_magi
 3600	10	2	0	-1	0	0.000000	0			icon.skill1062	0	0	0	0	-1	-1
 3601	10	2	0	-1	0	0.000000	0			icon.skill1086	0	0	0	0	-1	-1
 3602	10	2	0	-1	0	0.000000	0			icon.skill1240	0	0	0	0	-1	-1
-3700	1	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
-3700	2	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
+3700	1	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+3700	2	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
 3700	3	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
 3700	4	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
 3700	5	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
@@ -30215,8 +30215,8 @@ skill_id	skill_level	oper_type	mp_consume	cast_range	cast_style	hit_time	is_magi
 3700	8	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
 3700	9	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
 3700	10	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
-3701	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_draconic_bow_i000	0	0	0	0	8	10
-3701	2	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_draconic_bow_i000	0	0	0	0	8	10
+3701	1	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
+3701	2	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
 3701	3	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
 3701	4	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
 3701	5	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
@@ -30225,8 +30225,8 @@ skill_id	skill_level	oper_type	mp_consume	cast_range	cast_style	hit_time	is_magi
 3701	8	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
 3701	9	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
 3701	10	2	0	-1	0	0.000000	0			kswepicons.weapon_draconic_bow_i000	0	0	0	0	-1	-1
-3702	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
-3702	2	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
+3702	1	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
+3702	2	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
 3702	3	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
 3702	4	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
 3702	5	2	0	-1	0	0.000000	0			kswepicons.weapon_angel_slayer_i000	0	0	0	0	-1	-1
@@ -30241,36 +30241,36 @@ skill_id	skill_level	oper_type	mp_consume	cast_range	cast_style	hit_time	is_magi
 3707	1	1	0	-1	1	0.000000	0	X	skill.white.1035	kswepicons.weapon_angel_slayer_i000	0	0	0	0	8	10
 3708	1	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
 3709	1	1	0	-1	1	0.000000	0	X	skill.white.1035	Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	8	10
-3710	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3710	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3710	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	4	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	5	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	6	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	7	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	8	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	9	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3710	10	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3711	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3711	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	4	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	5	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	6	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	7	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	8	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	9	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3711	10	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
+3710	1	1	0	-1	1	0.000000	0	X	skill.white.1035	favero_l2_icons05.skill1561	0	0	0	0	8	10
+3710	2	1	0	-1	1	0.000000	0	X	skill.white.1035	favero_l2_icons05.skill1561	0	0	0	0	8	10
+3710	3	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	4	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	5	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	6	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	7	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	8	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	9	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3710	10	2	0	-1	0	0.000000	0			favero_l2_icons05.skill1561	0	0	0	0	-1	-1
+3711	1	1	0	-1	1	0.000000	0	X	skill.white.1035	favero_l2_icons03.skill11866	0	0	0	0	8	10
+3711	2	1	0	-1	1	0.000000	0	X	skill.white.1035	favero_l2_icons03.skill11866	0	0	0	0	8	10
+3711	3	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	4	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	5	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	6	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	7	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	8	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	9	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
+3711	10	2	0	-1	0	0.000000	0			favero_l2_icons03.skill11866	0	0	0	0	-1	-1
 3712	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3713	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3713	2	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
-3713	3	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3713	4	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3713	5	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3713	6	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3713	7	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3713	8	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
-3713	9	2	0	-1	0	0.000000	0			icon.weapon_dual_sword_i00	0	0	0	0	-1	-1
+3713	1	1	0	-1	1	0.000000	0	X	skill.white.1035	IconosWarcraft_icon.gaurdian_angel	0	0	0	0	8	10
+3713	2	1	0	-1	1	0.000000	0	X	skill.white.1035	IconosWarcraft_icon.gaurdian_angel	0	0	0	0	8	10
+3713	3	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
+3713	4	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
+3713	5	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
+3713	6	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
+3713	7	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
+3713	8	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
+3713	9	2	0	-1	0	0.000000	0			IconosWarcraft_icon.gaurdian_angel	0	0	0	0	-1	-1
 3714	1	1	0	-1	1	0.000000	0	X	skill.white.1035	icon.accessory_pledge_cap1_i05	0	0	0	0	8	10
 4051	8	0	0	600	0	0.000000	1			icon.skill0000	0	0	0	0	-1	10
 4053	9	1	0	-1	0	0.000000	1			icon.skill1164	1	0	0	0	-1	11
@@ -30365,13 +30365,13 @@ skill_id	skill_level	oper_type	mp_consume	cast_range	cast_style	hit_time	is_magi
 7254	1	2	0	-1	0	0.000000	0			sacrificeicon.armor_t1006_ul_i00	0	0	0	0	-1	-1
 7255	1	2	0	-1	0	0.000000	0			sacrificeicon.armor_t1006_ul_i00	0	0	0	0	-1	-1
 7256	1	2	0	-1	0	0.000000	0			sacrificeicon.armor_t1006_ul_i00	0	0	0	0	-1	-1
-9099	1	2	0	-1	0	0.000000	0			icon.skill0231	0	0	0	0	-1	-1
-9099	2	1	40	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	3	1	29	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	4	1	40	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	5	1	29	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	6	1	40	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	7	1	29	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	8	1	40	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	9	1	29	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
-9099	10	1	40	750	1	4.000000	1	f		icon.skill1107	1	0	0	0	9	11
+9099	1	2	0	-1	0	0.000000	0			Munch_DemonicWeapons.weapon_arcana_mace_i00	0	0	0	0	-1	-1
+9099	2	1	40	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	3	1	29	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	4	1	40	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	5	1	29	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	6	1	40	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	7	1	29	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	8	1	40	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	9	1	29	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
+9099	10	1	40	750	1	4.000000	1	f		Munch_DemonicWeapons.weapon_arcana_mace_i00	1	0	0	0	9	11
