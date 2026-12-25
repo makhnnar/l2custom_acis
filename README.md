@@ -70,13 +70,39 @@ Run the complete stack with:
 docker compose up --build -d
 ```
 
-Open the operations dashboard at <http://localhost:8088> to follow the latest
-login and game server log files and edit the runtime configuration resources
-provided by `cmsAPI`. The API runs alongside the game server on the Compose
-network; the dashboard proxies its six configuration endpoints and reads the
-two log volumes. Applying a configuration calls the existing API and changes
-the running process in memory. The current API does not write those changes
-back to the mounted properties files, so changes reset when the server restarts.
+### Services and endpoints
+
+| Service | Local URL or address | Protocol/port | Purpose |
+| --- | --- | --- | --- |
+| Operations dashboard | <http://localhost:8088> | HTTP, port `8088` | Server logs and runtime configuration controls |
+| phpMyAdmin | <http://localhost:8089> | HTTP, port `8089` | Browser-based MariaDB administration |
+| CMS configuration API | <http://localhost:8088/serverConfig>, <http://localhost:8088/playersConfig>, <http://localhost:8088/npcsConfig>, <http://localhost:8088/loginServerConfig>, <http://localhost:8088/clanConfig>, <http://localhost:8088/eventConfig> | HTTP, port `8080` inside the Compose network | Runtime configuration API exposed through the operations dashboard |
+| Login server | `localhost:2106` | TCP, port `2106` | Lineage II client login endpoint |
+| Login/gameserver bridge | `localhost:9014` | TCP, port `9014` | Authentication and communication link from the game server to the login server |
+| Game server | `localhost:7777` | TCP, port `7777` | Lineage II game client endpoint |
+| MariaDB | `localhost:3306` | MySQL/MariaDB, port `3306` | ACIS database; database name `acis`, user `root`, no password |
+
+The dashboard and phpMyAdmin can be opened in a web browser after the
+Compose stack is running. The CMS API is an internal service at
+`http://gameserver:8080`; only the dashboard routes are published through
+<http://localhost:8088>. The dashboard reads the login and game log volumes
+and edits runtime configuration resources through `cmsAPI`. Applying a
+configuration changes the running process in memory. It does not currently
+write those changes back to the mounted properties files, so changes reset
+when the server restarts.
+
+### XML data editor
+
+The separate XML data editor runs locally with Bun:
+
+```sh
+cd xml-editor
+bun run dev
+```
+
+Open <http://localhost:3000> by default. Set `PORT` to use a different local
+port. See [`xml-editor/README.md`](xml-editor/README.md) for editing and test
+instructions.
 
 If `gameserver-registration` reports that `GameServerProvisioner` cannot be
 found, rebuild the project image without cache and recreate the services:
