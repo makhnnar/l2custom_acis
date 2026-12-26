@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="GameServer (synced)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="net.sf.l2j.gameserver.GameServer" />
+    <module name="l2custom_acis.main" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/bin/main" />
+    <option name="VM_PARAMETERS" value="-Xmx2G" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+      <option name="Gradle.BeforeRunTask" enabled="true" tasks="syncDevXml" externalProjectPath="$PROJECT_DIR$" vmOptions="" scriptParameters="" />
+    </method>
+  </configuration>
+</component>

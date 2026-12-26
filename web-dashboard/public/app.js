@@ -2,11 +2,20 @@ const $ = (id) => document.getElementById(id);
 const editor = $('config-json');
 const resource = $('config-resource');
 let loadedResource = null;
+const initializedLogs = new Set();
 
 function renderLog(target, content) {
   const el = $(target);
-  el.textContent = content || 'Waiting for server output…';
-  el.scrollTop = el.scrollHeight;
+  const text = content || 'Waiting for server output…';
+  if (el.textContent === text) return;
+  const scrollTop = el.scrollTop;
+  el.textContent = text;
+  if (!initializedLogs.has(target)) {
+    el.scrollTop = el.scrollHeight;
+    if (content) initializedLogs.add(target);
+  } else {
+    el.scrollTop = scrollTop;
+  }
 }
 async function refreshLogs() {
   try {

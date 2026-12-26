@@ -40,6 +40,14 @@ Some of those modifications are:
  - Run the build gradle command
  - Run the task copyDependenciesToLibFolder
 
+*Running the development game server*
+
+- Edit XML under `src/main/resources/data/xml`.
+- Run `./gradlew runGameServer` or select **GameServer (synced)** in IntelliJ. Both copy the XML to `bin/main/data/xml` before starting the server.
+- To refresh the copy without starting the server, run `./gradlew syncDevXml`.
+- XML changes require restarting the server or using its skill reload command to take effect in a running process.
+- Docker images use the source XML at build time. Rebuild the image after changing it.
+
 *How to add an special ability to an item*
 
 - For server side

@@ -236,6 +236,21 @@ tasks.register('copyDependenciesToLibFolder', Copy) {
     into layout.buildDirectory.dir('libs')
 }
 
+// The development server reads XML relative to bin/main. Keep that copy
+// current whenever the development server is launched through Gradle.
+tasks.register('syncDevXml', Copy) {
+    from 'src/main/resources/data/xml'
+    into 'bin/main/data/xml'
+}
+
+tasks.register('runGameServer', JavaExec) {
+    dependsOn tasks.named('classes'), tasks.named('syncDevXml')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'net.sf.l2j.gameserver.GameServer'
+    workingDir = file('bin/main')
+    maxHeapSize = '2G'
+}
+
 tasks.register('deleteBuild', Delete) {
     delete layout.buildDirectory.dir("$mainFolder")
     delete layout.buildDirectory.dir('libs')
