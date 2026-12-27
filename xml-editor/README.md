@@ -117,3 +117,33 @@ Run `bun test` from `xml-editor/` for the unit suite. Synchronization tests
 use temporary directories and cover formatting, key expansion, migrations,
 conflicts, and recovery. Asset existence and client packaging still require
 validation in the project's client workflow.
+
+## Texture Library
+
+Set `UTX_DIRS` to one or more local texture folders separated by the platform
+path delimiter (a colon on Linux). Without this setting the editor looks in
+the resource root's `textures` directory. For example
+
+```bash
+UTX_DIRS="/path/to/client/systextures:/path/to/custom/textures" bun src/server.ts
+```
+
+Open **Texture Library** in the sidebar, expand **Manage packages**, and choose
+files or add a configured folder. Packages are registered for the current server
+session. Refresh reindexes a changed package. Remove only removes its library
+entry. Indexes and PNG previews are cached under the operating system's temporary
+directory in `aden-utx-cache`.
+
+Mapped client fields offer **Browse textures** in Form mode. Apply updates the
+existing client-data draft and follows the normal synchronization preview and save
+workflow. When a unique existing GRP spelling matches the package reference
+case-insensitively, the picker uses that spelling and shows the package spelling
+in the details. New references retain the package spelling.
+
+The reader supports unwrapped Unreal packages and Lineage2Ver121 wrappers.
+Texture previews support DXT1, DXT3, DXT5, RGBA8, P8 and G16. Other texture
+formats and unsupported licensee layouts show a warning. This feature does not
+modify UTX files.
+
+Run `bun test` for the synthetic tests. Set `UTX_SAMPLE` to the supplied
+`favero_l2_icons01.utx` path to include its optional fixture test.

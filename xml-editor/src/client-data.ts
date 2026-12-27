@@ -1,6 +1,12 @@
+import { fieldPreview, openTextureBrowser } from "./texture-browser.ts";
 import { fields, xmlValue } from "./registry.ts";
 import { familyForPath, familyTables, itemGroup, skillLevels, records, type Extra, type SyncContext, type TableName, type SyncRequest } from "./sync-model.ts";
 import { getAttr, type XmlElement } from "./xml-cst.ts";
+
+const textureHeaders: Partial<Record<TableName, readonly string[]>> = {
+  weapongrp: ["icon[0]"], armorgrp: ["icon[0]"], etcitemgrp: ["icon[0]"],
+  skillgrp: ["icon_name"], npcgrp: ["tex1[0]"],
+};
 
 export class ClientDataDraft {
   context: SyncContext | null = null;
@@ -83,11 +89,6 @@ export class ClientDataDraft {
           this.changed(); container.replaceChildren(); this.render(container, el, content);
         };
         label.append(select); section.append(label);
-      if (selected) {
-        const confirm = document.createElement("button"); confirm.type = "button"; confirm.textContent = "Confirm client group";
-        confirm.onclick = () => { this.edit(id).group = selected; this.changed(); };
-        section.append(confirm);
-      }
       }
     }
     const sourceId = Number(Object.entries(this.migrations).find(([, to]) => to === id)?.[0] ?? id);
@@ -164,10 +165,11 @@ export class ClientDataDraft {
         for (const field of fields(table, header)) {
           const currentExtra = this.edits[id] ?? context.extras[id];
           const override = currentExtra?.cells.find(c => c.table === table && c.level === level && c.column === field.column);
-          const label = document.createElement("label"); label.className = "client-field";
+          const label = document.createElement("div"); label.className = "client-field";
           const caption = document.createElement("span");
           caption.textContent = `${field.header || "(empty header)"} [${field.column}] · ${field.source === "xml" ? "XML" : "Extras"}`;
           const input = document.createElement("input");
+          input.setAttribute("aria-label", field.header + " [" + field.column + "]");
           input.value = override?.value ?? (field.source === "xml" && field.xml ? xmlValue(el, field.xml, level) : undefined)
             ?? row?.[field.column] ?? this.donorRows[`${table}:${id}`]?.[field.column] ?? "";
           input.disabled = (field.source === "xml" && !override) || (!row && !this.donorRows[`${table}:${id}`]);
@@ -184,8 +186,29 @@ export class ClientDataDraft {
             };
             block.append(optLabel);
           }
-          input.onchange = () => this.setCell(id, table, level, field.column, field.header, input.value);
+          const activeLevel = level;
+          const isTexture = textureHeaders[table]?.includes(field.header) ?? false;
+          const preview = document.createElement("span");
+          if (isTexture) {
+            label.classList.add("texture-client-field");
+            preview.className = "texture-field-preview";
+            fieldPreview(preview, input.value);
+          }
+          input.onchange = () => {
+            this.setCell(id, table, activeLevel, field.column, field.header, input.value);
+            if (isTexture) fieldPreview(preview, input.value);
+          };
           label.append(caption, input);
+          if (isTexture) {
+            const browse = document.createElement("button"); browse.type = "button"; browse.textContent = "Browse textures";
+            browse.disabled = input.disabled;
+            browse.onclick = () => openTextureBrowser(input.value, reference => {
+              input.value = reference;
+              this.setCell(id, table, activeLevel, field.column, field.header, reference);
+              fieldPreview(preview, reference);
+            });
+            label.append(preview, browse);
+          }
           if (field.source === "xml" || /^(name|description|desc|desc_add\d|icon\[0\]|class|mesh|weight|icon_name|tex1\[0\])$/.test(field.header)) block.append(label);
           else advanced.append(label);
         }

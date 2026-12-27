@@ -310,3 +310,41 @@ kbd { border: 1px solid #bdce9a88; border-radius: 4px; padding: 2px 4px; font: 1
 .client-data summary { cursor: pointer; }
 .client-field { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 2fr); gap: .6rem; align-items: center; margin: .35rem 0; }
 .client-data input, .client-data select { min-width: 0; padding: .35rem; }
+
+#texture-library-button { margin: .5rem 0; }
+.texture-dialog { width: min(1100px, 94vw); height: min(780px, 92vh); max-width: 94vw; max-height: 92vh; color: var(--text, #e3e8ea); background: #171c20; border: 1px solid #39434a; border-radius: 12px; padding: 1rem; }
+.texture-dialog[open] { display: flex; flex-direction: column; gap: .65rem; }
+.texture-dialog::backdrop { background: #000a; }
+.texture-head, .texture-filters, .texture-actions, .texture-package { display: flex; align-items: center; gap: .6rem; }
+.texture-head { justify-content: space-between; }
+.texture-head h2, .texture-status { margin: 0; }
+.texture-filters input { flex: 1; min-width: 0; }
+.texture-dialog input, .texture-dialog select, .texture-button { color: inherit; background: #242c31; border: 1px solid #46525a; border-radius: 5px; padding: .45rem .65rem; }
+.texture-button, .texture-tile { cursor: pointer; }
+.texture-status, .texture-management, .texture-panel small { color: #a9b5bd; font-size: .85rem; }
+.texture-management { max-height: 35%; overflow: auto; }
+.texture-management summary { cursor: pointer; }
+.texture-package { padding: .3rem 0; flex-wrap: wrap; }
+.texture-package span { flex: 1; }
+.texture-file-list { max-height: 160px; overflow: auto; display: grid; gap: .2rem; }
+.texture-file-list label { display: flex; gap: .5rem; align-items: center; }
+.texture-content { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); min-height: 0; flex: 1; gap: 1rem; }
+.texture-results, .texture-panel { overflow: auto; min-height: 0; }
+.texture-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(96px,1fr)); gap: .5rem; }
+.texture-tile { background: #222a2e; color: inherit; border: 1px solid #39434a; border-radius: 5px; padding: .3rem; min-width: 0; }
+.texture-tile span { display: block; overflow-wrap: anywhere; font-size: .72rem; }
+.texture-tile.selected { border-color: #65d5bc; outline: 1px solid #65d5bc; }
+.texture-thumb, .texture-large { background: repeating-conic-gradient(#313a40 0% 25%, #252d32 0% 50%) 0 0 / 16px 16px; display: grid; place-items: center; }
+.texture-thumb { height: 80px; }
+.texture-thumb img { max-width: 100%; max-height: 80px; image-rendering: pixelated; }
+.texture-panel { border-left: 1px solid #39434a; padding-left: .75rem; overflow-wrap: anywhere; }
+.texture-large { min-height: 130px; max-height: 45vh; overflow: auto; margin-bottom: .6rem; }
+.texture-large img { max-width: 100%; max-height: 40vh; image-rendering: pixelated; }
+.texture-panel dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .6rem; font-size: .85rem; }
+.texture-panel dd { margin: 0; }
+.texture-field-preview { display: flex; align-items: center; gap: .5rem; }
+.texture-mini { max-width: 48px; max-height: 48px; image-rendering: pixelated; }
+@media (max-width: 650px) { .texture-content { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .texture-panel { max-height: 32vh; } }
+.texture-tile small { display: block; color: #a9b5bd; overflow-wrap: anywhere; font-size: .65rem; }
+.texture-client-field { grid-template-columns: minmax(9rem, 1fr) minmax(8rem, 2fr) auto auto; }
+@media (max-width: 850px) { .texture-client-field { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

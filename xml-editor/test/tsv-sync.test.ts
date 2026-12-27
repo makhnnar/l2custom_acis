@@ -84,6 +84,21 @@ describe("synchronization", () => {
       expect(extra.cells).toContainEqual({table:"itemname-e",column:2,header:"description",value:"keep"});
     } finally { await rm(f.dir,{recursive:true,force:true}); }
   });
+  test("texture override round trips through extras without changing other cells", async () => {
+    const f=await fixture();
+    try {
+      f.request.content=f.xml;
+      f.request.extras[2]={id:2,cells:[{table:"weapongrp",column:2,header:"icon[0]",value:"icon.NewTexture"}]};
+      const plan=await planSync(f.roots,f.request,f.xml);
+      expect(plan.conflicts).toEqual([]);
+      await commitSync(f.roots,plan.writes);
+      const table=await readFile(join(f.roots.system,"weapongrp.tsv"),"utf8");
+      expect(table).toContain("0\t2\ticon.NewTexture");
+      expect(table).toContain("0\t9\ticon.test");
+      const extra=parseExtra(await readFile(join(f.roots.extras,"items/2.xml"),"utf8"),2);
+      expect(extra.cells).toContainEqual({table:"weapongrp",column:2,header:"icon[0]",value:"icon.NewTexture"});
+    } finally { await rm(f.dir,{recursive:true,force:true}); }
+  });
   test("client-only override, conflict detection and targeted deletion", async () => {
     const f = await fixture();
     try {

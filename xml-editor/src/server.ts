@@ -1,5 +1,6 @@
 import { realpath, stat } from "node:fs/promises";
-import { resolve, relative } from "node:path";
+import { resolve, relative, delimiter } from "node:path";
+import { TextureLibrary, textureRoutes, readGrpReferences } from "./utx/library.ts";
 import { syncContext, planSync, commitSync, donorRow } from "./sync-service.ts";
 import { recoverTransactions } from "./transaction.ts";
 import { familyForPath, TABLES, type TableName, type SyncRequest } from "./sync-model.ts";
@@ -22,6 +23,9 @@ const roots = {
   extras: resolve(process.env.EXTRAS_DIR ?? resolve(resourceRoot, "extras/xml")),
   journal: resolve(process.env.EXTRAS_DIR ?? resolve(resourceRoot, "extras/xml"), ".transactions"),
 };
+const textureLibrary = new TextureLibrary(process.env.UTX_DIRS
+  ? process.env.UTX_DIRS.split(delimiter).filter(Boolean).map(p => resolve(p))
+  : [resolve(resourceRoot, "textures")], undefined, await readGrpReferences(roots.system));
 await recoverTransactions(roots.journal);
 let saveQueue: Promise<unknown> = Promise.resolve();
 function serialized<T>(work: () => Promise<T>): Promise<T> {
@@ -59,6 +63,8 @@ Bun.serve({
   port,
   async fetch(request) {
     const url = new URL(request.url);
+    const textureResponse = textureRoutes(textureLibrary, request, url);
+    if (textureResponse) return textureResponse;
     if (url.pathname === "/api/files" && request.method === "GET") {
       files = await findXmlFiles(realXmlRoot);
       return json({ files });

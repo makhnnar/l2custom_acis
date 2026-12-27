@@ -2,6 +2,7 @@ import { fetchFile, fetchFiles, fetchIndex, saveFileContent, searchFiles } from 
 import { CodeEditorController } from "./code-editor.ts";
 import { $, escapeHtml, formatBytes, groupLabel } from "./dom.ts";
 import { DocumentDraft } from "./draft.ts";
+import { openTextureBrowser } from "./texture-browser.ts";
 import { ClientDataDraft } from "./client-data.ts";
 import { familyForPath, type Preview } from "./sync-model.ts";
 import { FormViewController } from "./forms/form-view.ts";
@@ -29,6 +30,8 @@ const referenceList = $("#reference-list");
 const documentSymbols = $("#document-symbols");
 const modeCodeBtn = $("#mode-code") as HTMLButtonElement;
 const modeFormBtn = $("#mode-form") as HTMLButtonElement;
+
+$("#texture-library-button").addEventListener("click", () => openTextureBrowser());
 
 const draft = new DocumentDraft();
 const clientData = new ClientDataDraft();
