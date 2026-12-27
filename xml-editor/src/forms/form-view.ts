@@ -49,6 +49,8 @@ export type FormViewCallbacks = {
   getIndex: () => ReferenceIndex;
   onApplyEdit: (nextContent: string) => void;
   onSwitchToCode: () => void;
+  renderClientData?: (container: HTMLElement, el: XmlElement) => void;
+  prepareRemoval?: (el: XmlElement) => boolean;
 };
 
 export class FormViewController {
@@ -706,6 +708,7 @@ export class FormViewController {
         removeBtn.className = "button form-danger-btn";
         removeBtn.textContent = "Remove item";
         removeBtn.addEventListener("click", () => {
+          if (this.callbacks.prepareRemoval && !this.callbacks.prepareRemoval(itemEl)) return;
           this.selectedRecordIndex = Math.max(0, idx - 1);
           this.callbacks.onApplyEdit(removeRecord(content, itemEl));
         });
@@ -722,6 +725,11 @@ export class FormViewController {
           );
         }
         detail.append(coreGrid);
+        if (this.callbacks.renderClientData) {
+          const client = document.createElement("div");
+          detail.append(client);
+          this.callbacks.renderClientData(client, itemEl);
+        }
 
         this.renderKeyValuePairSection(
           detail,
@@ -803,6 +811,7 @@ export class FormViewController {
         removeBtn.className = "button form-danger-btn";
         removeBtn.textContent = "Remove NPC";
         removeBtn.addEventListener("click", () => {
+          if (this.callbacks.prepareRemoval && !this.callbacks.prepareRemoval(npcEl)) return;
           this.selectedRecordIndex = Math.max(0, idx - 1);
           this.callbacks.onApplyEdit(removeRecord(content, npcEl));
         });
@@ -821,6 +830,11 @@ export class FormViewController {
           );
         }
         detail.append(coreGrid);
+        if (this.callbacks.renderClientData) {
+          const client = document.createElement("div");
+          detail.append(client);
+          this.callbacks.renderClientData(client, npcEl);
+        }
 
         const aiEl = findChildElements(npcEl, "ai")[0];
         if (aiEl) {
@@ -939,6 +953,7 @@ export class FormViewController {
         removeBtn.className = "button form-danger-btn";
         removeBtn.textContent = "Remove skill";
         removeBtn.addEventListener("click", () => {
+          if (this.callbacks.prepareRemoval && !this.callbacks.prepareRemoval(skillEl)) return;
           this.selectedRecordIndex = Math.max(0, idx - 1);
           this.callbacks.onApplyEdit(removeRecord(content, skillEl));
         });
@@ -957,6 +972,11 @@ export class FormViewController {
           );
         }
         detail.append(coreGrid);
+        if (this.callbacks.renderClientData) {
+          const client = document.createElement("div");
+          detail.append(client);
+          this.callbacks.renderClientData(client, skillEl);
+        }
 
         const unknownSkillAttrs = getUnknownAttributes(skillEl, knownSkillAttrs);
         if (unknownSkillAttrs.length > 0) {

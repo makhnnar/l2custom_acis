@@ -2,6 +2,8 @@ import { fetchFile, fetchFiles, fetchIndex, saveFileContent, searchFiles } from 
 import { CodeEditorController } from "./code-editor.ts";
 import { $, escapeHtml, formatBytes, groupLabel } from "./dom.ts";
 import { DocumentDraft } from "./draft.ts";
+import { ClientDataDraft } from "./client-data.ts";
+import { familyForPath, type Preview } from "./sync-model.ts";
 import { FormViewController } from "./forms/form-view.ts";
 import { renderReferences, renderSymbols, renderTree, syncTreeDirtyDot } from "./tree-ui.ts";
 import type { EditorMode, ReferenceIndex, ReferenceKind } from "./types.ts";
@@ -29,6 +31,7 @@ const modeCodeBtn = $("#mode-code") as HTMLButtonElement;
 const modeFormBtn = $("#mode-form") as HTMLButtonElement;
 
 const draft = new DocumentDraft();
+const clientData = new ClientDataDraft();
 let files: string[] = [];
 let index: ReferenceIndex = {
   definitions: { items: [], skills: [], npcs: [] },
@@ -41,20 +44,21 @@ let toastTimer = 0;
 let validationTimer = 0;
 let searchTimer = 0;
 let searchRequest = 0;
+let saving = false;
 
 async function updateFileSearch(): Promise<void> {
   const query = searchInput.value;
   const request = ++searchRequest;
   window.clearTimeout(searchTimer);
   if (!query.trim()) {
-    renderTree(fileTree, files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p));
+    renderTree(fileTree, files, draft.opened?.path ?? null, draft.dirty || clientData.dirty, (p) => void openFile(p));
     return;
   }
   searchTimer = window.setTimeout(async () => {
     try {
       const result = await searchFiles(query);
       if (request !== searchRequest || query !== searchInput.value) return;
-      renderTree(fileTree, result.files, draft.opened?.path ?? null, draft.dirty, (p) => void openFile(p));
+      renderTree(fileTree, result.files, draft.opened?.path ?? null, draft.dirty || clientData.dirty, (p) => void openFile(p));
     } catch (error) {
       if (request === searchRequest) showToast(error instanceof Error ? error.message : "Could not search XML files", true);
     }
@@ -70,7 +74,7 @@ function showToast(message: string, isError = false): void {
 }
 
 function updateDirtyState(): void {
-  const dirty = draft.dirty;
+  const dirty = draft.dirty || clientData.dirty;
   saveButton.disabled = !draft.opened || !dirty;
   fileState.textContent = dirty ? "UNSAVED CHANGES" : "SAVED";
   fileState.classList.toggle("dirty", dirty);
@@ -136,7 +140,11 @@ const formView = new FormViewController(formWorkspace, {
     formView.render();
   },
   onSwitchToCode: () => setMode("code"),
+  renderClientData: (container, el) => clientData.render(container, el, draft.content),
+  prepareRemoval: el => clientData.prepareRemoval(el),
 });
+
+clientData.onChange = updateDirtyState;
 
 function setMode(mode: EditorMode): void {
   draft.setMode(mode);
@@ -156,12 +164,16 @@ function setMode(mode: EditorMode): void {
 }
 
 async function openFile(path: string): Promise<void> {
-  if (draft.dirty && !window.confirm("Discard your unsaved changes and open another file?")) {
+  if (saving) return;
+  if ((draft.dirty || clientData.dirty) && !window.confirm("Discard your unsaved changes and open another file?")) {
     return;
   }
   try {
     const file = await fetchFile(path);
     draft.open(file);
+    void clientData.open(path).then(() => {
+      if (draft.opened?.path === path && draft.mode === "form") formView.render();
+    }).catch(error => showToast(error.message ?? "Could not load client data", true));
     formView.resetSelection();
     emptyState.hidden = true;
     workspace.hidden = false;
@@ -180,19 +192,50 @@ async function openFile(path: string): Promise<void> {
 }
 
 async function saveFile(): Promise<void> {
-  if (!draft.opened || !draft.dirty) return;
+  if (saving || !draft.opened || (!draft.dirty && !clientData.dirty)) return;
+  saving = true;
+  workspace.inert = true;
+  fileTree.inert = true;
   saveButton.disabled = true;
   try {
-    const result = await saveFileContent(draft.opened.path, draft.content, draft.opened.version);
+    const opened = draft.opened;
+    const content = draft.content;
+    let result: { version: string; modifiedAt: string };
+    if (familyForPath(opened.path)) {
+      const send = async (dryRun: boolean) => {
+        const response = await fetch("/api/sync", { method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(clientData.request(content, opened.version, dryRun)) });
+        const body = await response.json();
+        if (!response.ok) throw new Error([body.error, ...(body.paths ?? [])].join("\n"));
+        return body;
+      };
+      const preview = await send(true) as Preview;
+      const lines = preview.changes.map(c => `${c.action} ${c.table} ${c.key.join(":")}`);
+      if (!window.confirm(`Review synchronization before saving.\n\nFiles:\n${preview.paths.join("\n")}\n\n${lines.join("\n") || "No TSV row changes"}`)) {
+        updateDirtyState(); return;
+      }
+      result = await send(false);
+    } else result = await saveFileContent(opened.path, content, opened.version);
     draft.markSaved(result.version, result.modifiedAt);
+    if (familyForPath(opened.path)) {
+      await clientData.open(opened.path);
+      if (draft.mode === "form") formView.render();
+    }
     updateDirtyState();
-    showToast("Changes saved to the XML file.");
+    showToast("Changes saved.");
     await loadIndex();
     renderSymbols(documentSymbols, draft.content, index);
     codeEditor.updateSuggestions();
   } catch (error) {
-    saveButton.disabled = false;
-    showToast(error instanceof Error ? error.message : "Could not save the XML file", true);
+    updateDirtyState();
+    showToast(error instanceof Error ? error.message : "Could not save changes", true);
+    window.alert(error instanceof Error ? error.message : "Could not save changes");
+  } finally {
+    saving = false;
+    workspace.inert = false;
+    fileTree.inert = false;
+    updateDirtyState();
   }
 }
 
@@ -214,7 +257,7 @@ function insertReference(id: string): void {
 }
 
 async function refreshFiles(): Promise<void> {
-  if (draft.dirty && !window.confirm("Refresh the file list and discard your unsaved changes?")) {
+  if ((draft.dirty || clientData.dirty) && !window.confirm("Refresh the file list and discard your unsaved changes?")) {
     return;
   }
   const result = await fetchFiles();
@@ -244,7 +287,7 @@ $("#refresh-button").addEventListener("click", () => {
 
 $("#reload-button").addEventListener("click", async () => {
   if (!draft.opened) return;
-  if (draft.dirty && !window.confirm("Reload this file from disk and discard your unsaved changes?")) {
+  if ((draft.dirty || clientData.dirty) && !window.confirm("Reload this file from disk and discard your unsaved changes?")) {
     return;
   }
   await openFile(draft.opened.path);
@@ -267,7 +310,7 @@ document.querySelectorAll<HTMLButtonElement>(".reference-tab").forEach((button) 
 
 window.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
-    if (draft.opened && draft.dirty) {
+    if (draft.opened && (draft.dirty || clientData.dirty)) {
       event.preventDefault();
       void saveFile();
     }

@@ -304,3 +304,9 @@ kbd { border: 1px solid #bdce9a88; border-radius: 4px; padding: 2px 4px; font: 1
   .editor-toolbar { padding: 0 10px; }
   .suggestion-subtitle { display: none; }
 }
+
+.client-data { border-top: 1px solid var(--border, #555); margin-top: 1.5rem; padding-top: 1rem; }
+.client-data details { margin: .6rem 0; }
+.client-data summary { cursor: pointer; }
+.client-field { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 2fr); gap: .6rem; align-items: center; margin: .35rem 0; }
+.client-data input, .client-data select { min-width: 0; padding: .35rem; }

@@ -46,8 +46,8 @@ two synchronized modes over the same document draft:
 
 - **Code mode**: Direct XML source editing with repository-derived tag and
   attribute completions, ID/name suggestions for items, skills, and NPCs, and
-  live well-formedness status. Malformed XML can still be saved while editing
-  in Code mode.
+  live well-formedness status. Malformed XML can still be saved for XML-only
+  families. Synchronized families require well-formed XML to save.
 - **Form mode**: Structured, format-preserving forms that apply targeted span
   edits to the underlying XML source without altering unrelated comments,
   ordering, or formatting. Switching between Code and Form modes preserves
@@ -84,3 +84,36 @@ Save with the button or `Ctrl/Cmd+S` from either Code or Form mode. The editor
 only exposes `.xml` files inside the configured XML directory, binds to
 localhost, and checks a file's SHA-256 content hash before saving to avoid
 silently overwriting changes made outside the editor.
+
+## Client data synchronization
+
+Items, skills and NPCs share a draft with the Client data section in Form
+mode. XML changes in Code mode are reflected when returning to Form mode.
+Save first calculates a preview of changed files and TSV keys. Confirm the
+preview to commit. Other XML families retain XML-only saving.
+
+Client-only values are stored under `src/main/resources/extras/xml/{items,skills,npcs}/<id>.xml`.
+Existing rows are imported on the first save of a changed record. Unknown
+columns retain their positions and values. Choose a donor for each missing
+table row and confirm the item group when changing its type or resolving
+legacy ambiguity. For an ID change, select the removed ID as the migration
+source to retain its client data. Skill descriptions are independent per
+level. XML-derived values can be explicitly overridden using the checkbox.
+
+The version 1 extras format uses a `client-data` root with `version`, `id`,
+and optional `group` attributes. A `donor` child records a table and
+colon-separated key. A `cell` child records the table, zero-based column,
+expected header, value and, for skills, level. Duplicate header labels are
+distinguished by column position. Keys and mapped XML fields are excluded
+from automatic import. Explicit overrides take precedence over XML values.
+
+The server checks file hashes before committing, stages writes with a
+recovery journal, and rolls back failed transactions. Unfinished journals are
+recovered on startup. The optional `SYSTEM_DIR` and `EXTRAS_DIR` environment
+variables override the resource locations. The synchronization endpoint also
+supports dry runs. Client packaging and distribution remain separate.
+
+Run `bun test` from `xml-editor/` for the unit suite. Synchronization tests
+use temporary directories and cover formatting, key expansion, migrations,
+conflicts, and recovery. Asset existence and client packaging still require
+validation in the project's client workflow.
