@@ -14,6 +14,9 @@
 #geodata files
 *.l2j
 
+#texture files
+*.utx
+
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
@@ -61,3 +64,5 @@ gradle-app.setting
 .idea/workspace.xml
 .idea/workspace.xml
 .idea/workspace.xml
+
+
