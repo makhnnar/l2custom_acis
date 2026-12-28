@@ -1,3 +1,4 @@
+import { nextDetailSide, type DetailSide } from "./detail-tabs.ts";
 import { escapeHtml } from "../dom.ts";
 import type { ReferenceIndex, ReferenceKind } from "../types.ts";
 import { escapeXmlAttr, type XmlElement } from "../xml-cst.ts";
@@ -49,12 +50,16 @@ export type FormViewCallbacks = {
   getIndex: () => ReferenceIndex;
   onApplyEdit: (nextContent: string) => void;
   onSwitchToCode: () => void;
-  renderClientData?: (container: HTMLElement, el: XmlElement) => void;
+  renderClientData?: (container: HTMLElement, el: XmlElement, mode: "form" | "code") => void;
+  renderXmlCode: (container: HTMLElement) => void;
+  onRecordPresentation: (mode: "form" | "code") => void;
   prepareRemoval?: (el: XmlElement) => boolean;
 };
 
 export class FormViewController {
   private selectedRecordIndex = 0;
+  private detailSide: DetailSide = "server";
+  private sideModes = { server: "form", client: "form" } as Record<DetailSide, "form" | "code">;
   private recordFilter = "";
   private activeDatalistCounter = 0;
   private collapsedCollections = new Set<string>();
@@ -66,6 +71,8 @@ export class FormViewController {
 
   resetSelection(): void {
     this.selectedRecordIndex = 0;
+    this.detailSide = "server";
+    this.sideModes = { server: "form", client: "form" };
     this.recordFilter = "";
     this.collapsedCollections.clear();
   }
@@ -77,6 +84,7 @@ export class FormViewController {
       return;
     }
 
+    this.callbacks.onRecordPresentation("form");
     const content = this.callbacks.getContent();
     const detection = detectFormFamily(path, content);
 
@@ -100,18 +108,15 @@ export class FormViewController {
     header.className = "form-header";
     header.innerHTML = `
       <div>
-        <span class="eyebrow">${isInferred ? "INFERRED FORM" : "STRUCTURED FORM"} · ${escapeHtml(detection.label.toUpperCase())}</span>
+        <span class="eyebrow">${isInferred ? "INFERRED RECORDS" : "RECORD WORKSPACE"} · ${escapeHtml(detection.label.toUpperCase())}</span>
         <p class="form-subtitle">${
           isInferred
             ? "Types are inferred from observed values; field semantics are unverified. Unknown attributes and sections are preserved."
             : "Edits update the shared draft directly while preserving comments and formatting."
         }</p>
       </div>
-      <button type="button" class="button button-quiet form-code-link">View in Code mode →</button>
+
     `;
-    header.querySelector(".form-code-link")?.addEventListener("click", () => {
-      this.callbacks.onSwitchToCode();
-    });
     shell.append(header);
 
     const body = document.createElement("div");
@@ -139,31 +144,28 @@ export class FormViewController {
     this.container.append(shell);
   }
 
-  private renderFallback(reason: "malformed" | "unsupported", detail?: string): void {
-    const title =
-      reason === "malformed"
-        ? "Fix XML syntax before using Form mode"
-        : "Structured form is not available for this XML file";
-    const copy =
-      reason === "malformed"
-        ? "The current draft has a syntax error. Form mode will not alter or discard your source text."
-        : "This XML file could not be safely represented as a structured form. You can edit it safely in Code mode.";
+  showServerCode(): void {
+    this.detailSide = "server";
+    this.sideModes.server = "code";
+    this.render();
+  }
 
-    this.container.innerHTML = `
-      <div class="form-fallback">
-        <div class="form-fallback-card">
-          <span class="eyebrow">${reason === "malformed" ? "XML SYNTAX ERROR" : "CODE-ONLY FILE"}</span>
-          <h3>${escapeHtml(title)}</h3>
-          <p>${escapeHtml(copy)}</p>
-          ${detail ? `<pre class="form-error-detail">${escapeHtml(detail)}</pre>` : ""}
-          <p class="form-supported-note">Explicit templates: <code>armorSets.xml</code>, <code>accessLevels.xml</code>, <code>announcements.xml</code>, <code>teleports.xml</code>, <code>instantTeleports.xml</code>, <code>buyLists.xml</code>, <code>bufferSkills.xml</code>, <code>summonItems.xml</code>, <code>multisell/*.xml</code>, <code>items/*.xml</code>, <code>npcs/*.xml</code>, and <code>skills/*.xml</code>. Regular repeated-record files are also inferred automatically when safe.</p>
-          <button type="button" class="button button-save form-fallback-btn">Switch to Code mode</button>
-        </div>
-      </div>
-    `;
-    this.container
-      .querySelector(".form-fallback-btn")
-      ?.addEventListener("click", () => this.callbacks.onSwitchToCode());
+  private renderFallback(reason: "malformed" | "unsupported", detail?: string): void {
+    const shell = document.createElement("div");
+    shell.className = "form-fallback";
+    const card = document.createElement("div");
+    card.className = "form-fallback-card";
+    card.innerHTML = `<span class="eyebrow">XML DOCUMENT</span>
+      <h3>${reason === "malformed" ? "Fix XML syntax to use record forms" : "Record forms unavailable"}</h3>
+      <p>Record-level client controls are unavailable until this document can be represented safely.</p>
+      ${detail ? `<pre class="form-error-detail">${escapeHtml(detail)}</pre>` : ""}`;
+    const retry = document.createElement("button");
+    retry.type = "button"; retry.className = "button button-quiet"; retry.textContent = "Return to record view";
+    retry.onclick = () => { this.detailSide = "server"; this.sideModes.server = "form"; this.render(); };
+    card.append(retry);
+    shell.append(card);
+    this.container.replaceChildren(shell);
+    this.callbacks.renderXmlCode(shell);
   }
 
   private lookupName(kind: ReferenceKind, id: string | undefined): string | null {
@@ -243,6 +245,7 @@ export class FormViewController {
     addLabel: string,
     onAdd: () => void,
     renderDetail: (detailPane: HTMLElement, index: number) => void,
+    clientRecords?: XmlElement[],
   ): void {
     const master = document.createElement("div");
     master.className = "form-master";
@@ -304,7 +307,8 @@ export class FormViewController {
           `;
           btn.addEventListener("click", () => {
             this.selectedRecordIndex = item.idx;
-            renderListAndDetail();
+            if (this.detailSide === "server" && this.sideModes.server === "code") this.render();
+            else renderListAndDetail();
           });
           list.append(btn);
         }
@@ -312,7 +316,107 @@ export class FormViewController {
 
       detail.innerHTML = "";
       if (items.length > 0 && this.selectedRecordIndex < items.length) {
-        renderDetail(detail, this.selectedRecordIndex);
+        const idx = this.selectedRecordIndex;
+        const tabs = document.createElement("div");
+        tabs.className = "detail-tabs";
+        tabs.setAttribute("role", "tablist");
+        tabs.setAttribute("aria-label", "Record detail");
+        const panels = ["server", "client"].map(side => {
+          const panel = document.createElement("div");
+          panel.id = `record-panel-${side}`;
+          panel.className = "detail-panel";
+          panel.setAttribute("role", "tabpanel");
+          panel.setAttribute("aria-labelledby", `record-tab-${side}`);
+          panel.tabIndex = 0;
+          return panel;
+        });
+        const buttons = (["server", "client"] as const).map(side => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.id = `record-tab-${side}`;
+          button.setAttribute("role", "tab");
+          button.setAttribute("aria-controls", `record-panel-${side}`);
+          button.textContent = side === "server" ? "Server Side" : "Client Side";
+          return button;
+        });
+        const drawPanel = () => {
+          const side = this.detailSide;
+          this.callbacks.onRecordPresentation(side === "server" ? this.sideModes.server : "form");
+          panels.forEach(p => p.replaceChildren());
+          const panel = panels[side === "server" ? 0 : 1]!;
+          panel.replaceChildren();
+          const modes = document.createElement("div");
+          modes.className = "client-mode-switch";
+          modes.setAttribute("role", "tablist");
+          modes.setAttribute("aria-label", `${side === "server" ? "Server" : "Client"} Side presentation`);
+          const content = document.createElement("div");
+          content.className = "record-presentation";
+          content.id = `record-${side}-presentation`;
+          content.setAttribute("role", "tabpanel");
+          content.setAttribute("aria-labelledby", `record-${side}-${this.sideModes[side]}`);
+          const modeButtons = (["form", "code"] as const).map(mode => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = mode === "form" ? "Form" : "Code";
+            button.id = `record-${side}-${mode}`;
+            button.setAttribute("aria-controls", content.id);
+            button.setAttribute("role", "tab");
+            button.setAttribute("aria-selected", String(this.sideModes[side] === mode));
+            button.tabIndex = this.sideModes[side] === mode ? 0 : -1;
+            button.onclick = () => { this.sideModes[side] = mode; this.render(); };
+            button.onkeydown = event => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              this.sideModes[side] = event.key === "Home" ? "form" : event.key === "End" ? "code" : mode === "form" ? "code" : "form";
+              this.render();
+              this.container.querySelector<HTMLButtonElement>('.record-presentation-tabs [aria-selected="true"]')?.focus();
+            };
+            return button;
+          });
+          modes.classList.add("record-presentation-tabs");
+          modes.append(...modeButtons);
+          panel.append(modes, content);
+          if (side === "server") {
+            if (this.sideModes.server === "code") this.callbacks.renderXmlCode(content);
+            else renderDetail(content, idx);
+          } else {
+            const record = clientRecords?.[idx];
+            if (record && this.callbacks.renderClientData)
+              this.callbacks.renderClientData(content, record, this.sideModes.client);
+            else content.textContent = "Client data is unavailable for this XML family.";
+          }
+        };
+        const activate = (side: DetailSide, focus = false) => {
+          // Reparse the current XML when returning from its document editor.
+          if (this.detailSide === "server" && this.sideModes.server === "code" && side !== "server") {
+            this.detailSide = side;
+            this.render();
+            if (focus) this.container.querySelector<HTMLButtonElement>(`#record-tab-${side}`)?.focus();
+            return;
+          }
+          this.detailSide = side;
+          buttons.forEach((button, i) => {
+            const active = i === (side === "server" ? 0 : 1);
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-selected", String(active));
+            button.tabIndex = active ? 0 : -1;
+            panels[i]!.hidden = !active;
+          });
+          drawPanel();
+          if (focus) buttons[side === "server" ? 0 : 1]!.focus();
+        };
+        buttons.forEach((button, i) => {
+          button.onclick = () => activate(i === 0 ? "server" : "client");
+          button.onkeydown = event => {
+            const next = nextDetailSide(i === 0 ? "server" : "client", event.key);
+            if (!next) return;
+            event.preventDefault();
+            activate(next, true);
+          };
+        });
+        tabs.append(...buttons);
+        detail.append(tabs, ...panels);
+        activate(this.detailSide);
       } else {
         detail.innerHTML = `<div class="form-empty-detail">Select or add a record to edit its fields.</div>`;
       }
@@ -725,11 +829,6 @@ export class FormViewController {
           );
         }
         detail.append(coreGrid);
-        if (this.callbacks.renderClientData) {
-          const client = document.createElement("div");
-          detail.append(client);
-          this.callbacks.renderClientData(client, itemEl);
-        }
 
         this.renderKeyValuePairSection(
           detail,
@@ -776,6 +875,7 @@ export class FormViewController {
 
         this.renderUnknownNotice(detail, getUnknownChildTags(itemEl, new Set(["set", "for"])));
       },
+      itemEls,
     );
   }
 
@@ -830,11 +930,6 @@ export class FormViewController {
           );
         }
         detail.append(coreGrid);
-        if (this.callbacks.renderClientData) {
-          const client = document.createElement("div");
-          detail.append(client);
-          this.callbacks.renderClientData(client, npcEl);
-        }
 
         const aiEl = findChildElements(npcEl, "ai")[0];
         if (aiEl) {
@@ -903,6 +998,7 @@ export class FormViewController {
           getUnknownChildTags(npcEl, new Set(["set", "ai", "skills"])),
         );
       },
+      npcEls,
     );
   }
 
@@ -972,11 +1068,6 @@ export class FormViewController {
           );
         }
         detail.append(coreGrid);
-        if (this.callbacks.renderClientData) {
-          const client = document.createElement("div");
-          detail.append(client);
-          this.callbacks.renderClientData(client, skillEl);
-        }
 
         const unknownSkillAttrs = getUnknownAttributes(skillEl, knownSkillAttrs);
         if (unknownSkillAttrs.length > 0) {
@@ -1007,6 +1098,7 @@ export class FormViewController {
 
         this.renderUnknownNotice(detail, getUnknownChildTags(skillEl, SKILL_KNOWN_DIRECT_TAGS));
       },
+      skillEls,
     );
   }
 

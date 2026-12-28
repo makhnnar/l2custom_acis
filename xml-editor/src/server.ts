@@ -51,7 +51,7 @@ const clientBuild = await Bun.build({
   minify: true,
 });
 if (!clientBuild.success) {
-  throw new AggregateError(clientBuild.logs, "Could not build the XML editor client");
+  throw new AggregateError(clientBuild.logs, "Could not build the DATA Editor client");
 }
 const clientBundle = clientBuild.outputs[0];
 const port = Number(process.env.PORT ?? 3000);
@@ -212,4 +212,4 @@ Bun.serve({
   },
 });
 
-console.log(`XML editor ready at http://127.0.0.1:${port}`);
+console.log(`DATA Editor ready at http://127.0.0.1:${port}`);

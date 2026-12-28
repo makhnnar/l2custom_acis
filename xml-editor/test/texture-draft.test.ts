@@ -11,3 +11,17 @@ test("texture cell overrides retain table, column, header and skill level",()=>{
     {table:"skillgrp",level:101,column:10,header:"icon_name",value:"icon.updated"},
   ]);
 });
+
+test("item requests select the XML type group for edited records", () => {
+  const draft = new ClientDataDraft();
+  draft["path"] = "items/test.xml";
+  draft.context = { versions: {}, extraVersions: {}, extras: {
+    2: { id: 2, group: "weapongrp", cells: [] }
+  }, headers: {}, rows: {} };
+  const original = '<list><item id="2" type="Weapon"/><item id="3" type="EtcItem"/></list>';
+  const content = original.replace('type="Weapon"', 'type="Armor"');
+  const request = draft.request(content, "", true, original);
+  expect(request.extras[2]?.group).toBe("armorgrp");
+  expect(request.extras[3]).toBeUndefined();
+  expect(draft.dirty).toBe(false);
+});

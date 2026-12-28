@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111416" />
-    <title>Aden XML Studio</title>
+    <title>Aden DATA Editor</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Aden XML Studio home">
+        <a class="brand" href="/" aria-label="Aden DATA Editor home">
           <span class="brand-mark">A</span>
-          <span class="brand-copy"><strong>ADEN</strong><small>XML STUDIO</small></span>
+          <span class="brand-copy"><strong>ADEN</strong><small>DATA EDITOR</small></span>
         </a>
         <div class="workspace-label">
           <span class="eyebrow">WORKSPACE</span>
@@ -48,7 +48,7 @@
           </div>
         </aside>
 
-        <section class="work-area" aria-label="XML editor">
+        <section class="work-area" aria-label="DATA Editor workspace">
           <div id="empty-state" class="empty-state">
             <div class="empty-orbit"><span>⌘</span></div>
             <p class="eyebrow">YOUR WORKSPACE IS READY</p>
@@ -61,10 +61,6 @@
             <div class="editor-toolbar">
               <div class="breadcrumbs" id="breadcrumbs"></div>
               <div class="toolbar-right">
-                <div class="mode-switch" role="tablist" aria-label="Editor mode">
-                  <button type="button" class="mode-tab active" id="mode-code" role="tab" aria-selected="true" data-mode="code">Code</button>
-                  <button type="button" class="mode-tab" id="mode-form" role="tab" aria-selected="false" data-mode="form">Form</button>
-                </div>
                 <span id="file-state" class="file-state">SAVED</span>
                 <button class="icon-button" id="reload-button" type="button" title="Reload from disk" aria-label="Reload from disk">⟳</button>
               </div>
@@ -76,7 +72,7 @@
               </div>
               <div class="document-meta" id="document-meta"></div>
             </div>
-            <div id="code-workspace" class="editor-frame">
+            <div id="code-workspace" class="editor-frame" hidden>
               <div class="editor-caption">
                 <span><i class="language-dot"></i> XML</span>
                 <span id="cursor-position">Ln 1, Col 1</span>
@@ -94,7 +90,7 @@
                 <div id="suggestions" class="suggestions" role="listbox" aria-label="XML completions"></div>
               </div>
             </div>
-            <div id="form-workspace" class="form-workspace" hidden></div>
+            <div id="form-workspace" class="form-workspace"></div>
             <footer class="statusbar">
               <div class="status-message" id="xml-status"><i></i> XML ready</div>
               <div class="status-right">

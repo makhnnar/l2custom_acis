@@ -11,6 +11,15 @@ export const TABLES: Record<TableName, { keys: number[]; headers: string[]; fami
   "skillname-e": { keys: [0, 1], headers: ["id", "level"], family: "skills" },
   npcgrp: { keys: [0], headers: ["tag"], family: "npcs" },
 };
+// Resolve keys from the actual TSV header, in logical key order.
+export function keyColumns(table: TableName, header: string[]): number[] {
+  return TABLES[table].headers.map(name => {
+    const column = header.indexOf(name);
+    if (column < 0 || header.lastIndexOf(name) !== column)
+      throw new Error(`Expected one ${name} column in ${table}`);
+    return column;
+  });
+}
 export const familyTables = (family: Family) => (Object.keys(TABLES) as TableName[]).filter(t => TABLES[t].family === family);
 export const familyForPath = (path: string): Family | null => {
   const part = path.split("/")[0];

@@ -7,7 +7,7 @@ import { ClientDataDraft } from "./client-data.ts";
 import { familyForPath, type Preview } from "./sync-model.ts";
 import { FormViewController } from "./forms/form-view.ts";
 import { renderReferences, renderSymbols, renderTree, syncTreeDirtyDot } from "./tree-ui.ts";
-import type { EditorMode, ReferenceIndex, ReferenceKind } from "./types.ts";
+import type { ReferenceIndex, ReferenceKind } from "./types.ts";
 import { validateXmlWellFormed } from "./xml-cst.ts";
 
 const editor = $("#editor") as HTMLTextAreaElement;
@@ -28,8 +28,6 @@ const toast = $("#toast");
 const referenceSearch = $("#reference-search") as HTMLInputElement;
 const referenceList = $("#reference-list");
 const documentSymbols = $("#document-symbols");
-const modeCodeBtn = $("#mode-code") as HTMLButtonElement;
-const modeFormBtn = $("#mode-form") as HTMLButtonElement;
 
 $("#texture-library-button").addEventListener("click", () => openTextureBrowser());
 
@@ -142,29 +140,23 @@ const formView = new FormViewController(formWorkspace, {
     validateXml();
     formView.render();
   },
-  onSwitchToCode: () => setMode("code"),
-  renderClientData: (container, el) => clientData.render(container, el, draft.content),
+  onSwitchToCode: () => formView.showServerCode(),
+  onRecordPresentation: mode => draft.setMode(mode),
+  renderXmlCode: container => {
+    draft.setMode("code");
+    codeWorkspace.hidden = false;
+    container.append(codeWorkspace);
+    if (codeEditor.value !== draft.content) codeEditor.setValue(draft.content);
+    editor.disabled = false;
+  },
+  renderClientData: (container, el, mode) => {
+    draft.setMode("form");
+    clientData.render(container, el, draft.content, draft.opened?.content, mode);
+  },
   prepareRemoval: el => clientData.prepareRemoval(el),
 });
 
 clientData.onChange = updateDirtyState;
-
-function setMode(mode: EditorMode): void {
-  draft.setMode(mode);
-  const isCode = mode === "code";
-  modeCodeBtn.classList.toggle("active", isCode);
-  modeCodeBtn.setAttribute("aria-selected", String(isCode));
-  modeFormBtn.classList.toggle("active", !isCode);
-  modeFormBtn.setAttribute("aria-selected", String(!isCode));
-  codeWorkspace.hidden = !isCode;
-  formWorkspace.hidden = isCode;
-
-  if (isCode) {
-    codeEditor.setValue(draft.content, !draft.opened);
-  } else {
-    formView.render();
-  }
-}
 
 async function openFile(path: string): Promise<void> {
   if (saving) return;
@@ -176,7 +168,10 @@ async function openFile(path: string): Promise<void> {
     draft.open(file);
     void clientData.open(path).then(() => {
       if (draft.opened?.path === path && draft.mode === "form") formView.render();
-    }).catch(error => showToast(error.message ?? "Could not load client data", true));
+    }).catch(error => {
+      showToast(error.message ?? "Could not load client data", true);
+      if (draft.opened?.path === path && draft.mode === "form") formView.render();
+    });
     formView.resetSelection();
     emptyState.hidden = true;
     workspace.hidden = false;
@@ -186,9 +181,8 @@ async function openFile(path: string): Promise<void> {
     void updateFileSearch();
     renderSymbols(documentSymbols, draft.content, index);
     validateXml();
-    if (draft.mode === "form") {
-      formView.render();
-    }
+    draft.setMode("form");
+    formView.render();
   } catch (error) {
     showToast(error instanceof Error ? error.message : "Could not open the XML file", true);
   }
@@ -208,7 +202,7 @@ async function saveFile(): Promise<void> {
       const send = async (dryRun: boolean) => {
         const response = await fetch("/api/sync", { method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(clientData.request(content, opened.version, dryRun)) });
+          body: JSON.stringify(clientData.request(content, opened.version, dryRun, opened.content)) });
         const body = await response.json();
         if (!response.ok) throw new Error([body.error, ...(body.paths ?? [])].join("\n"));
         return body;
@@ -278,8 +272,6 @@ async function refreshFiles(): Promise<void> {
   void updateFileSearch();
 }
 
-modeCodeBtn.addEventListener("click", () => setMode("code"));
-modeFormBtn.addEventListener("click", () => setMode("form"));
 saveButton.addEventListener("click", () => void saveFile());
 
 $("#refresh-button").addEventListener("click", () => {

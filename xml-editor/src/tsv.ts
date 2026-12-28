@@ -11,12 +11,13 @@ export const keyString = (key: Key) => key.join(":");
 
 export class TsvTable {
   private indexed?: Map<string, TsvLine>;
+  readonly keyColumns: number[];
   readonly header: string[];
   readonly rows: TsvLine[];
   readonly headerEnd: string;
   readonly newline: string;
   readonly format: TsvFormat;
-  constructor(bytes: Uint8Array, readonly keyColumns: number[], expected: string[]) {
+  constructor(bytes: Uint8Array, _defaultKeyColumns: number[], expected: string[]) {
     const buf = Buffer.from(bytes);
     const bom = buf.subarray(0, 3).equals(Buffer.from([239, 187, 191]));
     const raw = bom ? buf.subarray(3) : buf;
@@ -35,8 +36,10 @@ export class TsvTable {
     this.header = first.cells;
     this.headerEnd = first.end;
     this.newline = first.end || "\n";
-    keyColumns.forEach((col, i) => {
-      if (this.header[col] !== expected[i]) throw new Error(`Unexpected key header at column ${col}`);
+    this.keyColumns = expected.map(name => {
+      const col = this.header.indexOf(name);
+      if (col < 0 || this.header.lastIndexOf(name) !== col) throw new Error(`Expected one key column named ${name}`);
+      return col;
     });
     this.rows = lines;
     this.index();

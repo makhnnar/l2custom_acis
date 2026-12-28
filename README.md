@@ -61,7 +61,7 @@ Some of those modifications are:
   - create a skill on the skill xml files with the armor set skill
   - create a new row on the armorSets xml file with the armor set skill id attached to the armor set
 
-*XML data editor*
+*DATA Editor*
 
 - Run the local Bun-based editor in `xml-editor/` to browse and edit the XML files under `src/main/resources/data/xml`.
 - See [`xml-editor/README.md`](xml-editor/README.md) for setup and details about the XML folder structure and editor features.
@@ -99,9 +99,9 @@ configuration changes the running process in memory. It does not currently
 write those changes back to the mounted properties files, so changes reset
 when the server restarts.
 
-### XML data editor
+### DATA Editor
 
-The separate XML data editor runs locally with Bun:
+DATA Editor runs locally with Bun:
 
 ```sh
 cd xml-editor

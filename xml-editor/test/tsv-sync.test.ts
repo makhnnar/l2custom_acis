@@ -248,3 +248,52 @@ describe("explicit client choices", () => {
     } finally { await rm(dir,{recursive:true,force:true}); }
   });
 });
+
+test("Form and XML Code drafts produce identical sync previews and writes", async () => {
+  const f = await fixture();
+  try {
+    const { DocumentDraft } = await import("../src/draft.ts");
+    const { updateRecordAttribute } = await import("../src/forms/families.ts");
+    const form = new DocumentDraft(), code = new DocumentDraft();
+    const file = { path: f.request.path, content: f.xml, version: "", modifiedAt: "" };
+    form.open(file); code.open(file);
+    form.setMode("form");
+    form.updateContent(updateRecordAttribute(f.xml, records(f.xml,"items").get(2)!, "name", "New"));
+    code.setMode("code");
+    code.updateContent(f.xml.replace('name="Old"', 'name="New"'));
+    form.setMode("code"); code.setMode("form");
+    const a = await planSync(f.roots,{...f.request,content:form.content},f.xml);
+    const b = await planSync(f.roots,{...f.request,content:code.content},f.xml);
+    expect(a.changes).toEqual(b.changes);
+    expect(a.writes).toEqual(b.writes);
+    // A preview alone leaves the fixture unchanged.
+    expect(await readFile(join(f.roots.system,"itemname-e.tsv"),"utf8")).toContain("2\tOld");
+    await commitSync(f.roots,b.writes);
+    expect(await readFile(join(f.roots.system,"itemname-e.tsv"),"utf8")).toContain("2\tNew\tkeep");
+  } finally { await rm(f.dir,{recursive:true,force:true}); }
+});
+
+test("item sync looks up id by header even when tag and id positions change", async () => {
+  const f = await fixture();
+  try {
+    const path = join(f.roots.system, "weapongrp.tsv");
+    const source = await readFile(path, "utf8");
+    const swapped = source.split("\r\n").map(line => {
+      if (!line) return line;
+      const cells = line.split("\t");
+      [cells[0], cells[1]] = [cells[1]!, cells[0]!];
+      return cells.join("\t");
+    }).join("\r\n");
+    await writeFile(path, swapped);
+    const ctx = await syncContext(f.roots, f.request.path, f.xml);
+    expect(ctx.rows.weapongrp?.["2"]?.slice(0, 2)).toEqual(["2", "0"]);
+    const request = {...f.request, versions:ctx.versions, extraVersions:ctx.extraVersions,
+      content:f.xml.replace('val="10"', 'val="12"')};
+    const plan = await planSync(f.roots, request, f.xml);
+    await commitSync(f.roots, plan.writes);
+    const table = await readFile(path, "utf8");
+    expect(table).toContain("2\t0\ticon.test");
+    expect(table).toContain("\t12\r\n");
+    expect(table).toContain("9\t0\ticon.test");
+  } finally { await rm(f.dir,{recursive:true,force:true}); }
+});

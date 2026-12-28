@@ -1,4 +1,4 @@
-# XML data editor
+# DATA Editor
 
 A dependency-free TypeScript editor for the server XML data in
 `src/main/resources/data/xml`. Run it from the repository root with Bun:
@@ -39,10 +39,14 @@ other grouped data. Items are loaded from every file in `items/`, while many
 single-file datasets are passed directly to a reader. The editor preserves
 this layout and saves changes back to the selected file.
 
-## Editing (Code & Form modes)
+## Editing Server Side and Client Side
 
-Choose a file using the searchable folder tree. The editor workspace provides
-two synchronized modes over the same document draft:
+Choose a file using the searchable folder tree, then select a record. The
+record detail shows Server Side and Client Side tabs. Each side has one Form
+and Code switch. Client Side also has a table selector and, for skills, a
+level selector. XML-only families show a client data unavailable message.
+
+Server Side provides two synchronized modes over the same document draft:
 
 - **Code mode**: Direct XML source editing with repository-derived tag and
   attribute completions, ID/name suggestions for items, skills, and NPCs, and
@@ -87,8 +91,12 @@ silently overwriting changes made outside the editor.
 
 ## Client data synchronization
 
-Items, skills and NPCs share a draft with the Client data section in Form
-mode. XML changes in Code mode are reflected when returning to Form mode.
+In Form mode, select Server Side or Client Side in the record detail. Items,
+skills and NPCs share a draft across both sides. Other XML families have no
+client controls. Each client table offers Form and Code views. Code edits one
+TSV row at a time, with fixed keys and tab-separated columns. Invalid text
+can be discarded before saving. Choose a skill level to edit its row. XML changes in Code mode are reflected when returning to Form mode. The
+client presentation switch is independent of the XML document mode.
 Save first calculates a preview of changed files and TSV keys. Confirm the
 preview to commit. Other XML families retain XML-only saving.
 

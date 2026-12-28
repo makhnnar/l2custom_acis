@@ -348,3 +348,38 @@ kbd { border: 1px solid #bdce9a88; border-radius: 4px; padding: 2px 4px; font: 1
 .texture-tile small { display: block; color: #a9b5bd; overflow-wrap: anywhere; font-size: .65rem; }
 .texture-client-field { grid-template-columns: minmax(9rem, 1fr) minmax(8rem, 2fr) auto auto; }
 @media (max-width: 850px) { .texture-client-field { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+.detail-tabs, .client-mode-switch { display: flex; gap: .35rem; flex-wrap: wrap; }
+.detail-tabs { border-bottom: 1px solid #343c3d; padding-bottom: .45rem; }
+.detail-tabs button, .client-mode-switch button {
+  color: #aebbb9; background: #202728; border: 1px solid #394445;
+  border-radius: 5px; padding: .45rem .8rem; cursor: pointer;
+}
+.detail-tabs button.active, .client-mode-switch button[aria-pressed="true"] {
+  color: #d5f4d9; background: #294335; border-color: #659b75;
+}
+.detail-tabs button:focus-visible, .client-mode-switch button:focus-visible,
+.tsv-row-editor:focus-visible { outline: 2px solid #a0dfae; outline-offset: 2px; }
+.detail-panel { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.detail-panel[hidden] { display: none; }
+.client-data { margin: 0; padding: 0; border: 0; min-width: 0; }
+.client-data h3 { margin-top: 0; }
+.client-data details { min-width: 0; }
+.client-mode-switch { margin: .6rem 0; }
+.tsv-row-editor, .tsv-row-header {
+  display: block; width: 100%; box-sizing: border-box; overflow: auto;
+  font: 13px monospace; white-space: pre; tab-size: 16;
+}
+.tsv-row-editor { min-height: 5rem; color: #e3e8ea; background: #171c20; border: 1px solid #46525a; }
+@media (max-width: 700px) {
+  .client-field { grid-template-columns: minmax(0, 1fr); }
+  .detail-panel { overflow-wrap: anywhere; }
+}
+
+.record-presentation { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.record-presentation .editor-frame { margin: 0; min-height: 340px; flex: none; height: 55vh; }
+.record-presentation-tabs { margin: 0; }
+.record-presentation-tabs button[aria-selected="true"] { color: #d5f4d9; background: #294335; border-color: #659b75; }
+.record-presentation-tabs button:focus-visible { outline: 2px solid #a0dfae; outline-offset: 2px; }
+.client-data > label { display: flex; align-items: center; gap: .5rem; margin: .6rem 0; }
+.form-fallback .editor-frame { min-height: 300px; height: 50vh; }

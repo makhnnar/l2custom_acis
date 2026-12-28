@@ -1,5 +1,5 @@
 import { findChildElements, getAttr, type XmlElement } from "./xml-cst.ts";
-import { skillValue, type TableName } from "./sync-model.ts";
+import { keyColumns, skillValue, type TableName } from "./sync-model.ts";
 
 export type Field = { column: number; header: string; source: "xml" | "extras"; xml?: "name" | "weight" | "mpConsume" | "hitTime"; validate?: "integer" };
 export function fields(table: TableName, header: string[]): Field[] {
@@ -12,8 +12,13 @@ export function fields(table: TableName, header: string[]): Field[] {
   if (table === "skillname-e") mapped.push({ column: 2, header: "name", source: "xml", xml: "name" });
   if (["weapongrp", "armorgrp", "etcitemgrp"].includes(table))
     mapped.push({ column: 19, header: "weight", source: "xml", xml: "weight", validate: "integer" });
-  for (const field of mapped) if (header[field.column] !== field.header) throw new Error(`Unexpected ${table} column ${field.column}`);
-  const keys = table === "npcgrp" ? [0] : table.startsWith("skill") ? [0, 1] : table === "itemname-e" ? [0] : [1];
+  for (const field of mapped) {
+    const column = header.indexOf(field.header);
+    if (column < 0 || header.lastIndexOf(field.header) !== column)
+      throw new Error(`Expected one ${field.header} column in ${table}`);
+    field.column = column;
+  }
+  const keys = keyColumns(table, header);
   return header.flatMap((label, column) => keys.includes(column) ? [] :
     [mapped.find(f => f.column === column) ?? { column, header: label, source: "extras" as const }]);
 }

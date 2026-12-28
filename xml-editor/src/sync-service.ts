@@ -165,8 +165,11 @@ export async function planSync(roots: Roots, request: SyncRequest, originalXml: 
     const inherited = existingExtra.get(prevId);
     const extra = request.extras[id] ?? existingExtra.get(id) ?? (inherited ? { ...inherited, id } : { id, cells: [] });
     if (extra.id !== id || !Array.isArray(extra.cells)) throw new Error("Invalid extras");
+    const previousTypeGroup = prev && itemGroup(getAttr(prev, "type"));
     const oldExtra = presentGroups(prevId).length > 1
-      ? request.extras[prevId] ?? request.extras[id] ?? existingExtra.get(prevId)
+      ? existingExtra.get(prevId) ?? (previousTypeGroup && presentGroups(prevId).includes(previousTypeGroup)
+        ? { id: prevId, group: previousTypeGroup, cells: [] }
+        : request.extras[prevId] ?? request.extras[id])
       : existingExtra.get(prevId);
     const oldKeys = prev ? originalKeys(prevId, prev, oldExtra) : new Map<TableName, number[][]>();
     const group = family === "items" ? groupFor(el, extra, presentGroups(prevId)) : undefined;
@@ -212,7 +215,7 @@ export async function planSync(roots: Roots, request: SyncRequest, originalXml: 
         const base = oldRow ?? donor;
         if (!base) throw new Error(`Select a donor for ${name} ${keyString(key)}`);
         const cells = [...base];
-        TABLES[name].keys.forEach((col, i) => cells[col] = String(key[i]));
+        table.keyColumns.forEach((col, i) => cells[col] = String(key[i]));
         const level = family === "skills" ? key[1] : undefined;
         for (const field of registry) {
           const overrideKey = `${name}:${level ?? ""}:${field.column}`;
